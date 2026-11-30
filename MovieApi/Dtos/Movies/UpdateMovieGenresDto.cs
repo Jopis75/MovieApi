@@ -2,7 +2,7 @@
 {
     public record class UpdateMovieGenresDto
     {
-        public int MovieId { get; set; }
+        public int Id { get; set; }
 
         public List<int> GenreIds { get; set; } = [];
     }

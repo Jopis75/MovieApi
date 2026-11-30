@@ -7,7 +7,7 @@ namespace MovieApi.Validators.MovieDetails
     {
         public UpdateMovieDetailsDtoValidator()
         {
-            RuleFor(updateMovieDetailsDto => updateMovieDetailsDto.Id)
+            RuleFor(updateMovieDetailsDto => updateMovieDetailsDto.MovieId)
                 .GreaterThan(0)
                 .WithMessage("{PropertyName} must be greater than 0.");
 

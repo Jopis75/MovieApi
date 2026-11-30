@@ -54,6 +54,7 @@ namespace MovieApi.Controllers
         [Route("CreateWithMovieAsync")]
         [ProducesResponseType(typeof(GenreDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<GenreDto>> CreateWithMovieAsync(CreateGenreWithMovieDto createGenreWithMovieDto)
         {
@@ -69,6 +70,13 @@ namespace MovieApi.Controllers
                 if (!validationResult.IsValid)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+                }
+
+                var movieExists = await context.Movies.AnyAsync(movie => movie.Id == createGenreWithMovieDto.MovieId);
+
+                if (!movieExists)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createGenreWithMovieDto.MovieId} not found.");
                 }
 
                 var genre = mapper.Map<Genre>(createGenreWithMovieDto);
@@ -141,6 +149,7 @@ namespace MovieApi.Controllers
             {
                 var genres = await context
                     .Genres
+                    .AsNoTracking()
                     .ToListAsync();
 
                 return StatusCode(StatusCodes.Status200OK, genres.Select(mapper.Map<GenreDto>));
@@ -167,6 +176,7 @@ namespace MovieApi.Controllers
 
                 var genre = await context
                     .Genres
+                    .AsNoTracking()
                     .Where(genre => genre.Id == id)
                     .SingleOrDefaultAsync();
 

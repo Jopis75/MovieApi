@@ -2,7 +2,6 @@ using AutoMapper;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Dtos.MovieDetails;
 using MovieApi.Dtos.Movies;
 using MovieApi.Models;
 
@@ -12,59 +11,9 @@ public class MoviesController(
     MovieDbContext context,
     IMapper mapper,
     IValidator<CreateMovieWithMovieDetailsDto> createMovieWithMovieDetailsDtoValidator,
-    IValidator<CreateMovieWithMovieDetailsAndGenresDto> createMovieWithMovieDetailsAndGenresDtoValidator,
     IValidator<UpdateMovieWithMovieDetailsDto> updateMovieWithMovieDetailsDtoValidator,
-    IValidator<UpdateMovieDetailsDto> updateMovieDetailsDtoValidator,
     IValidator<UpdateMovieGenresDto> updateMovieGenresDtoValidator) : ControllerBase
 {
-    [HttpPost]
-    [Route("CreateWithMovieDetailsAndGenresAsync")]
-    [ProducesResponseType(typeof(MovieDto), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<MovieDto>> CreateWithMovieDetailsAndGenresAsync(CreateMovieWithMovieDetailsAndGenresDto createMovieWithMovieDetailsAndGenresDto)
-    {
-        try
-        {
-            if (createMovieWithMovieDetailsAndGenresDto == null)
-            {
-                return StatusCode(StatusCodes.Status400BadRequest);
-            }
-
-            var validationResult = await createMovieWithMovieDetailsAndGenresDtoValidator.ValidateAsync(createMovieWithMovieDetailsAndGenresDto);
-
-            if (!validationResult.IsValid)
-            {
-                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
-            }
-
-            var movieDetails = mapper.Map<MovieDetails>(createMovieWithMovieDetailsAndGenresDto);
-
-            await context.MovieDetails.AddAsync(movieDetails);
-            await context.SaveChangesAsync();
-
-            var movie = mapper.Map<Movie>(createMovieWithMovieDetailsAndGenresDto);
-            movie.MovieDetailsId = movieDetails.Id;
-
-            await context.Movies.AddAsync(movie);
-            await context.SaveChangesAsync();
-
-            var movieGenres = createMovieWithMovieDetailsAndGenresDto
-                .GenreIds
-                .Select(genreId => new MovieGenre { MovieId = movie.Id, GenreId = genreId })
-                .ToList();
-
-            await context.MovieGenres.AddRangeAsync(movieGenres);
-            await context.SaveChangesAsync();
-
-            return StatusCode(StatusCodes.Status201Created, mapper.Map<MovieDto>(movie));
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        }
-    }
-
     [HttpPost]
     [Route("CreateWithMovieDetailsAsync")]
     [ProducesResponseType(typeof(MovieDto), StatusCodes.Status201Created)]
@@ -148,6 +97,7 @@ public class MoviesController(
         {
             var movies = await context
                 .Movies
+                .AsNoTracking()
                 .Include(movie => movie.MovieDetails)
                 .Include(movie => movie.MovieGenres)
                     .ThenInclude(movieGenre => movieGenre.Genre)
@@ -184,6 +134,7 @@ public class MoviesController(
 
             var movies = await context
                 .Movies
+                .AsNoTracking()
                 .Include(movie => movie.MovieDetails)
                 .Include(movie => movie.MovieGenres)
                     .ThenInclude(movieGenre => movieGenre.Genre)
@@ -225,6 +176,7 @@ public class MoviesController(
 
             var movies = await context
                 .Movies
+                .AsNoTracking()
                 .Include(movie => movie.MovieDetails)
                 .Include(movie => movie.MovieGenres)
                     .ThenInclude(movieGenre => movieGenre.Genre)
@@ -235,7 +187,7 @@ public class MoviesController(
                     .MovieActors
                     .Any(movieActor => movieActor.Actor != null
                         && movieActor.Actor.Name != null
-                        && movieActor.Actor.Name == actorName))
+                        && EF.Functions.Like(movieActor.Actor.Name, $"{actorName}")))
                 .ToListAsync();
 
             return StatusCode(StatusCodes.Status200OK, movies.Select(mapper.Map<MovieDto>));
@@ -261,6 +213,7 @@ public class MoviesController(
 
             var movies = await context
                 .Movies
+                .AsNoTracking()
                 .Include(movie => movie.MovieDetails)
                 .Include(movie => movie.MovieGenres)
                     .ThenInclude(movieGenre => movieGenre.Genre)
@@ -271,7 +224,7 @@ public class MoviesController(
                     .MovieGenres
                     .Any(movieGenre => movieGenre.Genre != null
                         && movieGenre.Genre.Name != null
-                        && movieGenre.Genre.Name == genreName))
+                        && EF.Functions.Like(movieGenre.Genre.Name, $"{genreName}")))
                 .ToListAsync();
 
             return StatusCode(StatusCodes.Status200OK, movies.Select(mapper.Map<MovieDto>));
@@ -298,6 +251,7 @@ public class MoviesController(
 
             var movie = await context
                 .Movies
+                .AsNoTracking()
                 .Include(movie => movie.MovieDetails)
                 .Include(movie => movie.MovieGenres)
                     .ThenInclude(movieGenre => movieGenre.Genre)
@@ -335,6 +289,7 @@ public class MoviesController(
 
             var movies = await context
                 .Movies
+                .AsNoTracking()
                 .Include(movie => movie.MovieDetails)
                 .Include(movie => movie.MovieGenres)
                     .ThenInclude(movieGenre => movieGenre.Genre)
@@ -343,7 +298,7 @@ public class MoviesController(
                 .Include(movie => movie.Reviews)
                 .Where(movie => movie
                     .Reviews
-                    .Any(review => review.ReviewerName == reviewerName))
+                    .Any(review => EF.Functions.Like(review.ReviewerName, $"{reviewerName}")))
                 .ToListAsync();
 
             return StatusCode(StatusCodes.Status200OK, movies.Select(mapper.Map<MovieDto>));
@@ -358,6 +313,7 @@ public class MoviesController(
     [Route("UpdateGenresAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> UpdateGenresAsync(UpdateMovieGenresDto updateMovieGenresDto)
     {
@@ -375,9 +331,26 @@ public class MoviesController(
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
+            var movieExists = await context.Movies.AnyAsync(movie => movie.Id == updateMovieGenresDto.Id);
+
+            if (!movieExists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"MovieId {updateMovieGenresDto.Id} not found.");
+            }
+
+            foreach (var genreId in updateMovieGenresDto.GenreIds)
+            {
+                var genreExists = await context.Genres.AnyAsync(genre => genre.Id == genreId);
+
+                if (!genreExists)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound, $"GenreId {genreId} not found.");
+                }
+            }
+
             var oldMovieGenres = await context
                 .MovieGenres
-                .Where(movieGenre => movieGenre.MovieId == updateMovieGenresDto.MovieId)
+                .Where(movieGenre => movieGenre.MovieId == updateMovieGenresDto.Id)
                 .ToListAsync();
 
             context.MovieGenres.RemoveRange(oldMovieGenres);
@@ -385,7 +358,7 @@ public class MoviesController(
 
             var newMovieGenres = updateMovieGenresDto
                 .GenreIds
-                .Select(genreId => new MovieGenre { MovieId = updateMovieGenresDto.MovieId, GenreId = genreId })
+                .Select(genreId => new MovieGenre { MovieId = updateMovieGenresDto.Id, GenreId = genreId })
                 .ToList();
 
             await context.MovieGenres.AddRangeAsync(newMovieGenres);
@@ -400,43 +373,10 @@ public class MoviesController(
     }
 
     [HttpPut]
-    [Route("UpdateMovieDetailsAsync")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> UpdateMovieDetailsAsync(UpdateMovieDetailsDto updateMovieDetailsDto)
-    {
-        try
-        {
-            if (updateMovieDetailsDto == null)
-            {
-                return StatusCode(StatusCodes.Status400BadRequest);
-            }
-
-            var validationResult = await updateMovieDetailsDtoValidator.ValidateAsync(updateMovieDetailsDto);
-
-            if (!validationResult.IsValid)
-            {
-                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
-            }
-
-            var movieDetails = mapper.Map<MovieDetails>(updateMovieDetailsDto);
-
-            context.MovieDetails.Update(movieDetails);
-            await context.SaveChangesAsync();
-
-            return StatusCode(StatusCodes.Status204NoContent);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        }
-    }
-
-    [HttpPut]
     [Route("UpdateWithMovieDetailsAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> UpdateWithMovieDetailsAsync(UpdateMovieWithMovieDetailsDto updateMovieWithMovieDetailsDto)
     {
@@ -452,6 +392,13 @@ public class MoviesController(
             if (!validationResult.IsValid)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var movieExists = await context.Movies.AnyAsync(movie => movie.Id == updateMovieWithMovieDetailsDto.Id);
+
+            if (!movieExists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"Id {updateMovieWithMovieDetailsDto.Id} not found.");
             }
 
             var movie = mapper.Map<Movie>(updateMovieWithMovieDetailsDto);

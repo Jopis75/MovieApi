@@ -19,6 +19,7 @@ namespace MovieApi.Controllers
         [Route("CreateAsync")]
         [ProducesResponseType(typeof(ReviewDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ReviewDto>> CreateAsync(CreateReviewDto createReviewDto)
         {
@@ -34,6 +35,13 @@ namespace MovieApi.Controllers
                 if (!validationResult.IsValid)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+                }
+
+                var movieExists = await context.Movies.AnyAsync(movie => movie.Id == createReviewDto.MovieId);
+
+                if (!movieExists)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createReviewDto.MovieId} not found.");
                 }
 
                 var review = mapper.Map<Review>(createReviewDto);
@@ -92,6 +100,7 @@ namespace MovieApi.Controllers
             {
                 var reviews = await context
                     .Reviews
+                    .AsNoTracking()
                     .Include(review => review.Movie)
                         .ThenInclude(movie => movie!.MovieDetails)
                     .Include(review => review.Movie)
@@ -126,6 +135,7 @@ namespace MovieApi.Controllers
 
                 var review = await context
                     .Reviews
+                    .AsNoTracking()
                     .Include(review => review.Movie)
                         .ThenInclude(movie => movie!.MovieDetails)
                     .Include(review => review.Movie)
@@ -165,6 +175,7 @@ namespace MovieApi.Controllers
 
                 var reviews = await context
                     .Reviews
+                    .AsNoTracking()
                     .Include(review => review.Movie)
                         .ThenInclude(movie => movie!.MovieDetails)
                     .Include(review => review.Movie)

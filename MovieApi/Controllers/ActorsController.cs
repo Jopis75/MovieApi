@@ -52,6 +52,7 @@ public class ActorsController(
     [Route("CreateWithMovieAsync")]
     [ProducesResponseType(typeof(ActorDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ActorDto>> CreateWithMovieAsync(CreateActorWithMovieDto createActorWithMovieDto)
     {
@@ -67,6 +68,13 @@ public class ActorsController(
             if (!validationResult.IsValid)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var movieExists = await context.Movies.AnyAsync(movie => movie.Id == createActorWithMovieDto.MovieId);
+
+            if (!movieExists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createActorWithMovieDto.MovieId} not found.");
             }
 
             var actor = mapper.Map<Actor>(createActorWithMovieDto);
@@ -139,6 +147,7 @@ public class ActorsController(
         {
             var actors = await context
                 .Actors
+                .AsNoTracking()
                 .Include(actor => actor.MovieActors)
                     .ThenInclude(movieActor => movieActor.Movie)
                         .ThenInclude(movie => movie!.MovieDetails)
@@ -175,6 +184,7 @@ public class ActorsController(
 
             var actor = await context
                 .Actors
+                .AsNoTracking()
                 .Include(actor => actor.MovieActors)
                     .ThenInclude(movieActor => movieActor.Movie)
                         .ThenInclude(movie => movie!.MovieDetails)
