@@ -1,3 +1,6 @@
 <Solution>
-  <Project Path="MovieApi/MovieApi.csproj" />
+  <Project Path="Domain/Movie.Domain.csproj" Id="cd112c2a-8ac1-46ab-a9dc-6ea4f9b6d8b9" />
+  <Project Path="Movie.Application/Movie.Application.csproj" Id="0bbe38d7-813d-44bc-bcdb-9cb6bd1a65a3" />
+  <Project Path="Movie.Infrastructure/Movie.Infrastructure.csproj" Id="fab2716e-1145-4c6b-9974-24b3a29ddf54" />
+  <Project Path="MovieApi/Movie.Api.csproj" />
 </Solution>
