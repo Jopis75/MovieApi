@@ -17,5 +17,16 @@ namespace Movie.Infrastructure.Persistence.Repositories
 
             return movieGenres;
         }
+
+        public async Task<IEnumerable<MovieGenre>> ReadByMovieIdAsync(int movieId, CancellationToken cancellationToken)
+        {
+            var movieGenres = await movieDbContext
+                .Set<MovieGenre>()
+                .AsNoTracking()
+                .Where(movieGenre => movieGenre.MovieId == movieId)
+                .ToListAsync(cancellationToken);
+
+            return movieGenres;
+        }
     }
 }

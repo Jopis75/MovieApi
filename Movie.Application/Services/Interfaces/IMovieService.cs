@@ -4,7 +4,7 @@ namespace Movie.Application.Services.Interfaces
 {
     public interface IMovieService
     {
-        Task<MovieDto> CreateAsync(CreateMovieDto createMovieDto, CancellationToken cancellationToken);
+        //Task<MovieDto> CreateAsync(CreateMovieDto createMovieDto, CancellationToken cancellationToken);
 
         Task<MovieDto> CreateWithMovieDetailsAsync(CreateMovieWithMovieDetailsDto createMovieWithMovieDetailsDto, CancellationToken cancellationToken);
 
@@ -14,13 +14,13 @@ namespace Movie.Application.Services.Interfaces
 
         Task<IEnumerable<MovieDto>> ReadAllAsync(CancellationToken cancellationToken);
 
-        Task<IEnumerable<MovieDto>> ReadByActorNameAsync(CancellationToken cancellationToken);
+        Task<IEnumerable<MovieDto>> ReadByActorNameAsync(string actorName, CancellationToken cancellationToken);
 
-        Task<IEnumerable<MovieDto>> ReadByGenreNameAsync(CancellationToken cancellationToken);
+        Task<IEnumerable<MovieDto>> ReadByGenreNameAsync(string genreName,CancellationToken cancellationToken);
 
         Task<MovieDto> ReadByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<IEnumerable<MovieDto>> ReadByReviewerNameAsync(CancellationToken cancellationToken);
+        Task<IEnumerable<MovieDto>> ReadByReviewerNameAsync(string reviewerName,CancellationToken cancellationToken);
 
         Task<MovieDto> UpdateAsync(UpdateMovieDto updateMovieDto, CancellationToken cancellationToken);
 

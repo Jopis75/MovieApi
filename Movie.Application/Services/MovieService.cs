@@ -2,32 +2,33 @@
 using Movie.Application.Dtos.Movies;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Application.Services.Interfaces;
+using Movie.Domain.Entities;
 
 namespace Movie.Application.Services
 {
     public class MovieService(IUnitOfWork unitOfWork, IMapper mapper) : IMovieService
     {
-        public async Task<MovieDto> CreateAsync(CreateMovieDto createMovieDto, CancellationToken cancellationToken)
-        {
-            try
-            {
-                await unitOfWork.BeginTransactionAsync(cancellationToken);
+        //public async Task<MovieDto> CreateAsync(CreateMovieDto createMovieDto, CancellationToken cancellationToken)
+        //{
+        //    try
+        //    {
+        //        await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-                throw new NotImplementedException();
-            }
-            catch (OperationCanceledException)
-            {
-                // ToDo: Add specific logging.
-                await unitOfWork.RollbackTransactionAsync(cancellationToken);
-                throw;
-            }
-            catch (Exception)
-            {
-                // ToDo: Add specific logging.
-                await unitOfWork.RollbackTransactionAsync(cancellationToken);
-                throw;
-            }
-        }
+        //        throw new NotImplementedException();
+        //    }
+        //    catch (OperationCanceledException)
+        //    {
+        //        // ToDo: Add specific logging.
+        //        await unitOfWork.RollbackTransactionAsync(cancellationToken);
+        //        throw;
+        //    }
+        //    catch (Exception)
+        //    {
+        //        // ToDo: Add specific logging.
+        //        await unitOfWork.RollbackTransactionAsync(cancellationToken);
+        //        throw;
+        //    }
+        //}
 
         public async Task<MovieDto> CreateWithMovieDetailsAsync(CreateMovieWithMovieDetailsDto createMovieWithMovieDetailsDto, CancellationToken cancellationToken)
         {
@@ -35,7 +36,16 @@ namespace Movie.Application.Services
             {
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-                throw new NotImplementedException();
+                var movieDetails = mapper.Map<MovieDetails>(createMovieWithMovieDetailsDto);
+                var createdMovieDetails = await unitOfWork.MovieDetailsRepository.CreateAsync(movieDetails, cancellationToken);
+
+                var movie = mapper.Map<Movie.Domain.Entities.Movie>(createMovieWithMovieDetailsDto);
+                movie.MovieDetailsId = createdMovieDetails.Id;
+                var createdMovie = await unitOfWork.MovieRepository.CreateAsync(movie, cancellationToken);
+
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                return mapper.Map<MovieDto>(createdMovie);
             }
             catch (OperationCanceledException)
             {
@@ -57,7 +67,12 @@ namespace Movie.Application.Services
             {
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-                throw new NotImplementedException();
+                var movie = await unitOfWork.MovieRepository.ReadByIdAsync(id, cancellationToken);
+                var deletedMovie = await unitOfWork.MovieRepository.DeleteAsync(movie, cancellationToken);
+
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                return mapper.Map<MovieDto>(deletedMovie);
             }
             catch (OperationCanceledException)
             {
@@ -77,7 +92,9 @@ namespace Movie.Application.Services
         {
             try
             {
-                throw new NotImplementedException();
+                var exists = await unitOfWork.MovieRepository.ExistsAsync(id, cancellationToken);
+
+                return exists;
             }
             catch (OperationCanceledException)
             {
@@ -95,7 +112,9 @@ namespace Movie.Application.Services
         {
             try
             {
-                throw new NotImplementedException();
+                var movies = await unitOfWork.MovieRepository.ReadAllAsync(cancellationToken);
+
+                return movies.Select(mapper.Map<MovieDto>);
             }
             catch (OperationCanceledException)
             {
@@ -109,11 +128,13 @@ namespace Movie.Application.Services
             }
         }
 
-        public Task<IEnumerable<MovieDto>> ReadByActorNameAsync(CancellationToken cancellationToken)
+        public async Task<IEnumerable<MovieDto>> ReadByActorNameAsync(string actorName, CancellationToken cancellationToken)
         {
             try
             {
-                throw new NotImplementedException();
+                var movies = await unitOfWork.MovieRepository.ReadByActorNameAsync(actorName, cancellationToken);
+
+                return movies.Select(mapper.Map<MovieDto>);
             }
             catch (OperationCanceledException)
             {
@@ -127,11 +148,13 @@ namespace Movie.Application.Services
             }
         }
 
-        public Task<IEnumerable<MovieDto>> ReadByGenreNameAsync(CancellationToken cancellationToken)
+        public async Task<IEnumerable<MovieDto>> ReadByGenreNameAsync(string genreName, CancellationToken cancellationToken)
         {
             try
             {
-                throw new NotImplementedException();
+                var movies = await unitOfWork.MovieRepository.ReadByGenreNameAsync(genreName, cancellationToken);
+
+                return movies.Select(mapper.Map<MovieDto>);
             }
             catch (OperationCanceledException)
             {
@@ -149,7 +172,9 @@ namespace Movie.Application.Services
         {
             try
             {
-                throw new NotImplementedException();
+                var movie = await unitOfWork.MovieRepository.ReadByIdAsync(id, cancellationToken);
+
+                return mapper.Map<MovieDto>(movie);
             }
             catch (OperationCanceledException)
             {
@@ -163,11 +188,13 @@ namespace Movie.Application.Services
             }
         }
 
-        public Task<IEnumerable<MovieDto>> ReadByReviewerNameAsync(CancellationToken cancellationToken)
+        public async Task<IEnumerable<MovieDto>> ReadByReviewerNameAsync(string reviewerName, CancellationToken cancellationToken)
         {
             try
             {
-                throw new NotImplementedException();
+                var movies = await unitOfWork.MovieRepository.ReadByReviewerNameAsync(reviewerName, cancellationToken);
+
+                return movies.Select(mapper.Map<MovieDto>);
             }
             catch (OperationCanceledException)
             {
@@ -187,7 +214,12 @@ namespace Movie.Application.Services
             {
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-                throw new NotImplementedException();
+                var movie = mapper.Map<Movie.Domain.Entities.Movie>(updateMovieDto);
+                var updatedMovie = await unitOfWork.MovieRepository.UpdateAsync(movie, cancellationToken);
+
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                return mapper.Map<MovieDto>(updatedMovie);
             }
             catch (OperationCanceledException)
             {
@@ -209,6 +241,26 @@ namespace Movie.Application.Services
             {
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
 
+                //var oldMovieGenres = await unitOfWork.MovieGenreRepository.ReadByMovieIdAsync(updateMovieGenresDto.Id, cancellationToken);
+
+                //foreach (var oldMovieGenre in oldMovieGenres)
+                //{
+                //    await unitOfWork.MovieGenreRepository.DeleteAsync(oldMovieGenre, cancellationToken);
+                //}
+
+                //var newMovieGenres = updateMovieGenresDto
+                //    .GenreIds
+                //    .Select(genreId => new MovieGenre { MovieId = updateMovieGenresDto.Id, GenreId = genreId })
+                //    .ToList();
+
+                //foreach (var newMovieGenre in newMovieGenres)
+                //{
+                //    await unitOfWork.MovieGenreRepository.CreateAsync(newMovieGenre, cancellationToken);
+                //}
+
+                //await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                //return mapper.Map<MovieDto>();
                 throw new NotImplementedException();
             }
             catch (OperationCanceledException)
@@ -231,7 +283,13 @@ namespace Movie.Application.Services
             {
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-                throw new NotImplementedException();
+                var movie = mapper.Map<Movie.Domain.Entities.Movie>(updateMovieWithMovieDetailsDto);
+                var updatedMovie = await unitOfWork.MovieRepository.UpdateAsync(movie, cancellationToken);
+
+                var movieDetails = mapper.Map<MovieDetails>(updateMovieWithMovieDetailsDto);
+                await unitOfWork.MovieDetailsRepository.UpdateAsync(movieDetails, cancellationToken);
+
+                return mapper.Map<MovieDto>(updatedMovie);
             }
             catch (OperationCanceledException)
             {

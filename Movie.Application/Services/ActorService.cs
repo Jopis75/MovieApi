@@ -44,8 +44,6 @@ namespace Movie.Application.Services
                 var actor = mapper.Map<Actor>(createActorWithMovieDto);
                 var createdActor = await unitOfWork.ActorRepository.CreateAsync(actor, cancellationToken);
 
-                await unitOfWork.SaveChangesAsync(cancellationToken);
-
                 var movieActor = mapper.Map<MovieActor>(createActorWithMovieDto);
                 movieActor.ActorId = createdActor.Id;
                 await unitOfWork.MovieActorRepository.CreateAsync(movieActor, cancellationToken);
@@ -80,8 +78,6 @@ namespace Movie.Application.Services
                 {
                     await unitOfWork.MovieActorRepository.DeleteAsync(movieActor, cancellationToken);
                 }
-
-                await unitOfWork.SaveChangesAsync(cancellationToken);
 
                 var actor = await unitOfWork.ActorRepository.ReadByIdAsync(id, cancellationToken);
                 var deletedActor = await unitOfWork.ActorRepository.DeleteAsync(actor, cancellationToken);

@@ -44,8 +44,6 @@ namespace Movie.Application.Services
                 var genre = mapper.Map<Genre>(createGenreWithMovieDto);
                 var createdGenre = await unitOfWork.GenreRepository.CreateAsync(genre, cancellationToken);
 
-                await unitOfWork.SaveChangesAsync(cancellationToken);
-
                 var movieGenre = mapper.Map<MovieGenre>(createGenreWithMovieDto);
                 movieGenre.GenreId = createdGenre.Id;
                 await unitOfWork.MovieGenreRepository.CreateAsync(movieGenre, cancellationToken);
@@ -80,8 +78,6 @@ namespace Movie.Application.Services
                 {
                     await unitOfWork.MovieGenreRepository.DeleteAsync(movieGenre, cancellationToken);
                 }
-
-                await unitOfWork.SaveChangesAsync(cancellationToken);
 
                 var genre = await unitOfWork.GenreRepository.ReadByIdAsync(id, cancellationToken);
                 var deletedGenre = await unitOfWork.GenreRepository.DeleteAsync(genre, cancellationToken);
