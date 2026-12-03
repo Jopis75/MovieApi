@@ -10,6 +10,8 @@
 
         IMovieDetailsRepository MovieDetailsRepository { get; }
 
+        IMovieGenreRepository MovieGenreRepository { get; }
+
         IMovieRepository MovieRepository { get; }
 
         IReviewRepository ReviewRepository { get; }

@@ -3,5 +3,7 @@
     public interface IDtoBase
     {
         int Id { get; }
+
+        bool IsNullObject { get; }
     }
 }

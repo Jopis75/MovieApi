@@ -61,8 +61,9 @@ namespace Movie.Application.Extensions
             // Movie.
             serviceCollection.AddScoped<IValidator<CreateMovieWithMovieDetailsDto>, CreateMovieWithMovieDetailsDtoValidator>();
             serviceCollection.AddScoped<IValidator<MovieDto>, MovieDtoValidator>();
-            serviceCollection.AddScoped<IValidator<UpdateMovieGenresDto>, UpdateMovieGenresDtoValidator>();
+            serviceCollection.AddScoped<IValidator<UpdateMovieDto>, UpdateMovieDtoValidator>();
             serviceCollection.AddScoped<IValidator<UpdateMovieWithMovieDetailsDto>, UpdateMovieWithMovieDetailsDtoValidator>();
+            serviceCollection.AddScoped<IValidator<UpdateMovieGenresDto>, UpdateMovieGenresDtoValidator>();
 
             // MovieDetails.
             serviceCollection.AddScoped<IValidator<MovieDetailsDto>, MovieDetailsDtoValidator>();

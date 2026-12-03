@@ -1,10 +1,16 @@
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Application.Dtos.Actors;
 using Movie.Application.Services.Interfaces;
 
 [Route("api/[controller]")]
 [ApiController]
-public class ActorsController(IActorService actorService) : ControllerBase
+public class ActorsController(
+    IActorService actorService,
+    IMovieService movieService,
+    IValidator<CreateActorDto> createActorDtoValidator,
+    IValidator<CreateActorWithMovieDto> createActorWithMovieDtoValidator,
+    IValidator<UpdateActorDto> updateActorDtoValidator) : ControllerBase
 {
     [HttpPost]
     [Route("CreateAsync")]
@@ -13,32 +19,30 @@ public class ActorsController(IActorService actorService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ActorDto>> CreateAsync(CreateActorDto createActorDto)
     {
-        //try
-        //{
-        //    if (createActorDto == null)
-        //    {
-        //        return StatusCode(StatusCodes.Status400BadRequest);
-        //    }
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
 
-        //    var validationResult = await createActorDtoValidator.ValidateAsync(createActorDto);
+            if (createActorDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-        //    if (!validationResult.IsValid)
-        //    {
-        //        return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
-        //    }
+            var validationResult = await createActorDtoValidator.ValidateAsync(createActorDto);
 
-        //    var actor = mapper.Map<Actor>(createActorDto);
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
 
-        //    await context.Actors.AddAsync(actor);
-        //    await context.SaveChangesAsync();
+            var actorDtos = await actorService.CreateAsync(createActorDto, cancellationToken);
 
-        //    return StatusCode(StatusCodes.Status201Created, mapper.Map<ActorDto>(actor));
-        //}
-        //catch (Exception ex)
-        //{
-        //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        //}
-        throw new NotImplementedException();
+            return StatusCode(StatusCodes.Status201Created, actorDtos);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
     }
 
     [HttpPost]
@@ -49,45 +53,37 @@ public class ActorsController(IActorService actorService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ActorDto>> CreateWithMovieAsync(CreateActorWithMovieDto createActorWithMovieDto)
     {
-        //try
-        //{
-        //    if (createActorWithMovieDto == null)
-        //    {
-        //        return StatusCode(StatusCodes.Status400BadRequest);
-        //    }
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
 
-        //    var validationResult = await createActorWithMovieDtoValidator.ValidateAsync(createActorWithMovieDto);
+            if (createActorWithMovieDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-        //    if (!validationResult.IsValid)
-        //    {
-        //        return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
-        //    }
+            var validationResult = await createActorWithMovieDtoValidator.ValidateAsync(createActorWithMovieDto);
 
-        //    var movieExists = await context.Movies.AnyAsync(movie => movie.Id == createActorWithMovieDto.MovieId);
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
 
-        //    if (!movieExists)
-        //    {
-        //        return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createActorWithMovieDto.MovieId} not found.");
-        //    }
+            var movieExists = await movieService.ExistsAsync(createActorWithMovieDto.MovieId, cancellationToken);
 
-        //    var actor = mapper.Map<Actor>(createActorWithMovieDto);
+            if (!movieExists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createActorWithMovieDto.MovieId} not found.");
+            }
 
-        //    await context.Actors.AddAsync(actor);
-        //    await context.SaveChangesAsync();
+            var actorDto = await actorService.CreateWithMovieAsync(createActorWithMovieDto, cancellationToken);
 
-        //    var movieActor = mapper.Map<MovieActor>(createActorWithMovieDto);
-        //    movieActor.ActorId = actor.Id;
-
-        //    await context.MovieActors.AddAsync(movieActor);
-        //    await context.SaveChangesAsync();
-
-        //    return StatusCode(StatusCodes.Status201Created, mapper.Map<ActorDto>(actor));
-        //}
-        //catch (Exception ex)
-        //{
-        //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        //}
-        throw new NotImplementedException();
+            return StatusCode(StatusCodes.Status201Created, actorDto);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
     }
 
     [HttpDelete]
@@ -98,38 +94,30 @@ public class ActorsController(IActorService actorService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> DeleteAsync(int id)
     {
-        //try
-        //{
-        //    if (id <= 0)
-        //    {
-        //        return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
-        //    }
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
 
-        //    var actor = await context.Actors.FindAsync(id);
+            if (id <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+            }
 
-        //    if (actor == null)
-        //    {
-        //        return StatusCode(StatusCodes.Status404NotFound);
-        //    }
+            var exists = await actorService.ExistsAsync(id, cancellationToken);
 
-        //    var movieActors = await context
-        //        .MovieActors
-        //        .Where(movieActor => movieActor.ActorId == actor.Id)
-        //        .ToListAsync();
+            if (!exists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound);
+            }
 
-        //    context.MovieActors.RemoveRange(movieActors);
-        //    await context.SaveChangesAsync();
+            await actorService.DeleteAsync(id, cancellationToken);
 
-        //    context.Actors.Remove(actor);
-        //    await context.SaveChangesAsync();
-
-        //    return StatusCode(StatusCodes.Status204NoContent);
-        //}
-        //catch (Exception ex)
-        //{
-        //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        //}
-        throw new NotImplementedException();
+            return StatusCode(StatusCodes.Status204NoContent);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
     }
 
     [HttpGet]
@@ -138,30 +126,18 @@ public class ActorsController(IActorService actorService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<ActorWithMoviesDto>>> ReadAllAsync()
     {
-        //try
-        //{
-        //    var actors = await context
-        //        .Actors
-        //        .AsNoTracking()
-        //        .Include(actor => actor.MovieActors)
-        //            .ThenInclude(movieActor => movieActor.Movie)
-        //                .ThenInclude(movie => movie!.MovieDetails)
-        //        .Include(actor => actor.MovieActors)
-        //            .ThenInclude(movieActor => movieActor.Movie)
-        //                .ThenInclude(movie => movie!.MovieGenres)
-        //                    .ThenInclude(movieGenre => movieGenre.Genre)
-        //        .Include(actor => actor.MovieActors)
-        //            .ThenInclude(movieActor => movieActor.Movie)
-        //                .ThenInclude(movie => movie!.Reviews)
-        //        .ToListAsync();
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
 
-        //    return StatusCode(StatusCodes.Status200OK, actors.Select(mapper.Map<ActorWithMoviesDto>));
-        //}
-        //catch (Exception ex)
-        //{
-        //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        //}
-        throw new NotImplementedException();
+            var actorDtos = await actorService.ReadAllAsync(cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, actorDtos);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
     }
 
     [HttpGet]
@@ -171,41 +147,28 @@ public class ActorsController(IActorService actorService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ActorWithMoviesDto>> ReadByIdAsync(int id)
     {
-        //try
-        //{
-        //    if (id <= 0)
-        //    {
-        //        return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
-        //    }
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
 
-        //    var actor = await context
-        //        .Actors
-        //        .AsNoTracking()
-        //        .Include(actor => actor.MovieActors)
-        //            .ThenInclude(movieActor => movieActor.Movie)
-        //                .ThenInclude(movie => movie!.MovieDetails)
-        //        .Include(actor => actor.MovieActors)
-        //            .ThenInclude(movieActor => movieActor.Movie)
-        //                .ThenInclude(movie => movie!.MovieGenres)
-        //                    .ThenInclude(movieGenre => movieGenre.Genre)
-        //        .Include(actor => actor.MovieActors)
-        //            .ThenInclude(movieActor => movieActor.Movie)
-        //                .ThenInclude(movie => movie!.Reviews)
-        //        .Where(actor => actor.Id == id)
-        //        .SingleOrDefaultAsync();
+            if (id <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+            }
 
-        //    if (actor == null)
-        //    {
-        //        return StatusCode(StatusCodes.Status404NotFound);
-        //    }
+            var actorDto = await actorService.ReadByIdAsync(id, cancellationToken);
 
-        //    return StatusCode(StatusCodes.Status200OK, mapper.Map<ActorWithMoviesDto>(actor));
-        //}
-        //catch (Exception ex)
-        //{
-        //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        //}
-        throw new NotImplementedException();
+            if (actorDto.IsNullObject)
+            {
+                return StatusCode(StatusCodes.Status404NotFound);
+            }
+
+            return StatusCode(StatusCodes.Status200OK, actorDto);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
     }
 
     [HttpPut]
@@ -216,40 +179,36 @@ public class ActorsController(IActorService actorService) : ControllerBase
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> UpdateAsync(UpdateActorDto updateActorDto)
     {
-        //try
-        //{
-        //    if (updateActorDto == null)
-        //    {
-        //        return StatusCode(StatusCodes.Status400BadRequest);
-        //    }
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
 
-        //    var validationResult = await updateActorDtoValidator.ValidateAsync(updateActorDto);
+            if (updateActorDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-        //    if (!validationResult.IsValid)
-        //    {
-        //        return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
-        //    }
+            var validationResult = await updateActorDtoValidator.ValidateAsync(updateActorDto);
 
-        //    var exists = await context
-        //        .Actors
-        //        .AnyAsync(actor => actor.Id == updateActorDto.Id);
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
 
-        //    if (!exists)
-        //    {
-        //        return StatusCode(StatusCodes.Status404NotFound);
-        //    }
+            var exists = await actorService.ExistsAsync(updateActorDto.Id, cancellationToken);
 
-        //    var actor = mapper.Map<Actor>(updateActorDto);
+            if (!exists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound);
+            }
 
-        //    context.Actors.Update(actor);
-        //    await context.SaveChangesAsync();
+            await actorService.UpdateAsync(updateActorDto, cancellationToken);
 
-        //    return StatusCode(StatusCodes.Status204NoContent);
-        //}
-        //catch (Exception ex)
-        //{
-        //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        //}
-        throw new NotImplementedException();
+            return StatusCode(StatusCodes.Status204NoContent);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
     }
 }

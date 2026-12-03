@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
 using Movie.Application.Dtos.Reviews;
 using Movie.Application.Services.Interfaces;
 
@@ -6,7 +7,11 @@ namespace MovieApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ReviewsController(IReviewService reviewService) : ControllerBase
+    public class ReviewsController(
+        IReviewService reviewService,
+        IMovieService movieService,
+        IValidator<CreateReviewDto> createReviewDtoValidator,
+        IValidator<UpdateReviewDto> updateReviewDtoValidator) : ControllerBase
     {
         [HttpPost]
         [Route("CreateAsync")]
@@ -16,39 +21,37 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ReviewDto>> CreateAsync(CreateReviewDto createReviewDto)
         {
-            //try
-            //{
-            //    if (createReviewDto == null)
-            //    {
-            //        return StatusCode(StatusCodes.Status400BadRequest);
-            //    }
+            try
+            {
+                var cancellationToken = new CancellationTokenSource().Token;
 
-            //    var validationResult = await createReviewDtoValidator.ValidateAsync(createReviewDto);
+                if (createReviewDto == null)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest);
+                }
 
-            //    if (!validationResult.IsValid)
-            //    {
-            //        return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
-            //    }
+                var validationResult = await createReviewDtoValidator.ValidateAsync(createReviewDto);
 
-            //    var movieExists = await context.Movies.AnyAsync(movie => movie.Id == createReviewDto.MovieId);
+                if (!validationResult.IsValid)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+                }
 
-            //    if (!movieExists)
-            //    {
-            //        return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createReviewDto.MovieId} not found.");
-            //    }
+                var movieExists = await movieService.ExistsAsync(createReviewDto.MovieId, cancellationToken);
 
-            //    var review = mapper.Map<Review>(createReviewDto);
+                if (!movieExists)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createReviewDto.MovieId} not found.");
+                }
 
-            //    await context.Reviews.AddAsync(review);
-            //    await context.SaveChangesAsync();
+                var reviewDto = await reviewService.CreateAsync(createReviewDto, cancellationToken);
 
-            //    return StatusCode(StatusCodes.Status201Created, mapper.Map<ReviewDto>(review));
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-            //}
-            throw new NotImplementedException();
+                return StatusCode(StatusCodes.Status201Created, reviewDto);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
         }
 
         [HttpDelete]
@@ -59,30 +62,30 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync(int id)
         {
-            //try
-            //{
-            //    if (id <= 0)
-            //    {
-            //        return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
-            //    }
+            try
+            {
+                var cancellationToken = new CancellationTokenSource().Token;
 
-            //    var review = await context.Reviews.FindAsync(id);
+                if (id <= 0)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+                }
 
-            //    if (review == null)
-            //    {
-            //        return StatusCode(StatusCodes.Status404NotFound);
-            //    }
+                var exists = await reviewService.ExistsAsync(id, cancellationToken);
 
-            //    context.Reviews.Remove(review);
-            //    await context.SaveChangesAsync();
+                if (!exists)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound);
+                }
 
-            //    return StatusCode(StatusCodes.Status204NoContent);
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-            //}
-            throw new NotImplementedException();
+                await reviewService.DeleteAsync(id, cancellationToken);
+
+                return StatusCode(StatusCodes.Status204NoContent);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
         }
 
         [HttpGet]
@@ -91,28 +94,18 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<IEnumerable<ReviewWithMovieDto>>> ReadAllAsync()
         {
-            //try
-            //{
-            //    var reviews = await context
-            //        .Reviews
-            //        .AsNoTracking()
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieDetails)
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieGenres)
-            //                .ThenInclude(movieGenre => movieGenre.Genre)
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieActors)
-            //                .ThenInclude(movieActor => movieActor.Actor)
-            //        .ToListAsync();
+            try
+            {
+                var cancellationToken = new CancellationTokenSource().Token;
 
-            //    return StatusCode(StatusCodes.Status200OK, reviews.Select(mapper.Map<ReviewWithMovieDto>));
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-            //}
-            throw new NotImplementedException();
+                var reviewDtos = await reviewService.ReadAllAsync(cancellationToken);
+
+                return StatusCode(StatusCodes.Status200OK, reviewDtos);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
         }
 
         [HttpGet]
@@ -122,75 +115,53 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ReviewWithMovieDto>> ReadByIdAsync(int id)
         {
-            //try
-            //{
-            //    if (id <= 0)
-            //    {
-            //        return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
-            //    }
+            try
+            {
+                var cancellationToken = new CancellationTokenSource().Token;
 
-            //    var review = await context
-            //        .Reviews
-            //        .AsNoTracking()
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieDetails)
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieGenres)
-            //                .ThenInclude(movieGenre => movieGenre.Genre)
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieActors)
-            //                .ThenInclude(movieActor => movieActor.Actor)
-            //        .Where(review => review.Id == id)
-            //        .SingleOrDefaultAsync();
+                if (id <= 0)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+                }
 
-            //    if (review == null)
-            //    {
-            //        return StatusCode(StatusCodes.Status404NotFound);
-            //    }
+                var reviewDto = await reviewService.ReadByIdAsync(id, cancellationToken);
 
-            //    return StatusCode(StatusCodes.Status200OK, mapper.Map<ReviewWithMovieDto>(review));
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-            //}
-            throw new NotImplementedException();
+                if (reviewDto.IsNullObject)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound);
+                }
+
+                return StatusCode(StatusCodes.Status200OK, reviewDto);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
         }
 
         [HttpGet]
         [Route("ReadByReviewerNameAsync")]
-        [ProducesResponseType(typeof(IEnumerable<ReviewWithMovieDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IEnumerable<ReviewDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<ReviewWithMovieDto>>> ReadByReviewerNameAsync(string reviewerName)
+        public async Task<ActionResult<IEnumerable<ReviewDto>>> ReadByReviewerNameAsync(string reviewerName)
         {
-            //try
-            //{
-            //    if (string.IsNullOrEmpty(reviewerName))
-            //    {
-            //        return StatusCode(StatusCodes.Status400BadRequest, "reviewerName is required.");
-            //    }
+            try
+            {
+                var cancellationToken = new CancellationTokenSource().Token;
 
-            //    var reviews = await context
-            //        .Reviews
-            //        .AsNoTracking()
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieDetails)
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieGenres)
-            //                .ThenInclude(movieGenre => movieGenre.Genre)
-            //        .Include(review => review.Movie)
-            //            .ThenInclude(movie => movie!.MovieActors)
-            //                .ThenInclude(movieActor => movieActor.Actor)
-            //        .Where(review => EF.Functions.Like(review.ReviewerName, $"{reviewerName}"))
-            //        .ToListAsync();
+                if (string.IsNullOrEmpty(reviewerName))
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, "reviewerName is required.");
+                }
 
-            //    return StatusCode(StatusCodes.Status200OK, reviews.Select(mapper.Map<ReviewWithMovieDto>));
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-            //}
-            throw new NotImplementedException();
+                var reviewDtos = await reviewService.ReadByReviewerNameAsync(reviewerName, cancellationToken);
+
+                return StatusCode(StatusCodes.Status200OK, reviewDtos);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
         }
 
         [HttpPut]
@@ -201,41 +172,37 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UpdateAsync(UpdateReviewDto updateReviewDto)
         {
-            //try
-            //{
-            //    if (updateReviewDto == null)
-            //    {
-            //        return StatusCode(StatusCodes.Status400BadRequest);
-            //    }
+            try
+            {
+                var cancellationToken = new CancellationTokenSource().Token;
 
-            //    var validationResult = await updateReviewDtoValidator.ValidateAsync(updateReviewDto);
+                if (updateReviewDto == null)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest);
+                }
 
-            //    if (!validationResult.IsValid)
-            //    {
-            //        return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
-            //    }
+                var validationResult = await updateReviewDtoValidator.ValidateAsync(updateReviewDto);
 
-            //    var exists = await context
-            //        .Reviews
-            //        .AnyAsync(review => review.Id == updateReviewDto.Id);
+                if (!validationResult.IsValid)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+                }
 
-            //    if (!exists)
-            //    {
-            //        return StatusCode(StatusCodes.Status404NotFound);
-            //    }
+                var exists = await reviewService.ExistsAsync(updateReviewDto.Id, cancellationToken);
 
-            //    var review = mapper.Map<Review>(updateReviewDto);
+                if (!exists)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound);
+                }
 
-            //    context.Reviews.Update(review);
-            //    await context.SaveChangesAsync();
+                await reviewService.UpdateAsync(updateReviewDto, cancellationToken);
 
-            //    return StatusCode(StatusCodes.Status204NoContent);
-            //}
-            //catch (Exception ex)
-            //{
-            //    return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-            //}
-            throw new NotImplementedException();
+                return StatusCode(StatusCodes.Status204NoContent);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
         }
     }
 }

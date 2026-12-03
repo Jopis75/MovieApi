@@ -9,6 +9,7 @@ namespace Movie.Infrastructure.Persistence.Repositories
         IActorRepository actorRepository,
         IGenreRepository genreRepository,
         IMovieActorRepository movieActorRepository,
+        IMovieGenreRepository movieGenreRepository,
         IMovieDetailsRepository movieDetailsRepository,
         IMovieRepository movieRepository,
         IReviewRepository reviewRepository) : IUnitOfWork
@@ -22,6 +23,8 @@ namespace Movie.Infrastructure.Persistence.Repositories
         public IMovieActorRepository MovieActorRepository => movieActorRepository;
 
         public IMovieDetailsRepository MovieDetailsRepository => movieDetailsRepository;
+
+        public IMovieGenreRepository MovieGenreRepository => movieGenreRepository;
 
         public IMovieRepository MovieRepository => movieRepository;
 
