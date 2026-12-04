@@ -9,9 +9,43 @@ public class MoviesController(
     IMovieService movieService,
     IGenreService genreService,
     IValidator<CreateMovieWithMovieDetailsDto> createMovieWithMovieDetailsDtoValidator,
+    IValidator<CreateMovieWithMovieDetailsAndGenresDto> createMovieWithMovieDetailsAndGenresDtoValidator,
     IValidator<UpdateMovieGenresDto> updateMovieGenresDtoValidator,
     IValidator<UpdateMovieWithMovieDetailsDto> updateMovieWithMovieDetailsDtoValidator) : ControllerBase
 {
+    [HttpPost]
+    [Route("CreateWithMovieDetailsAndGenresAsync")]
+    [ProducesResponseType(typeof(MovieDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<MovieDto>> CreateWithMovieDetailsAndGenresAsync(CreateMovieWithMovieDetailsAndGenresDto createMovieWithMovieDetailsAndGenresDto)
+    {
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
+
+            if (createMovieWithMovieDetailsAndGenresDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
+
+            var validationResult = await createMovieWithMovieDetailsAndGenresDtoValidator.ValidateAsync(createMovieWithMovieDetailsAndGenresDto);
+
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var movieDto = await movieService.CreateWithMovieDetailsAndGenresAsync(createMovieWithMovieDetailsAndGenresDto, cancellationToken);
+
+            return StatusCode(StatusCodes.Status201Created, movieDto);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
     [HttpPost]
     [Route("CreateWithMovieDetailsAsync")]
     [ProducesResponseType(typeof(MovieDto), StatusCodes.Status201Created)]

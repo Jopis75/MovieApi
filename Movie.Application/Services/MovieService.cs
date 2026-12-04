@@ -62,6 +62,47 @@ namespace Movie.Application.Services
             }
         }
 
+        public async Task<MovieDto> CreateWithMovieDetailsAndGenresAsync(CreateMovieWithMovieDetailsAndGenresDto createMovieWithMovieDetailsAndGenresDto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await unitOfWork.BeginTransactionAsync(cancellationToken);
+
+                var movieDetails = mapper.Map<MovieDetails>(createMovieWithMovieDetailsAndGenresDto);
+                var createdMovieDetails = await unitOfWork.MovieDetailsRepository.CreateAsync(movieDetails, cancellationToken);
+
+                var movie = mapper.Map<Movie.Domain.Entities.Movie>(createMovieWithMovieDetailsAndGenresDto);
+                movie.MovieDetailsId = createdMovieDetails.Id;
+                var createdMovie = await unitOfWork.MovieRepository.CreateAsync(movie, cancellationToken);
+
+                var movieGenres = createMovieWithMovieDetailsAndGenresDto
+                    .GenreIds
+                    .Select(genreId => new MovieGenre { MovieId = createdMovie.Id, GenreId = genreId })
+                    .ToList();
+
+                foreach (var movieGenre in movieGenres)
+                {
+                    await unitOfWork.MovieGenreRepository.CreateAsync(movieGenre, cancellationToken);
+                }
+
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                return mapper.Map<MovieDto>(createdMovie);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                throw;
+            }
+        }
+
         public async Task<MovieDto> DeleteAsync(int id, CancellationToken cancellationToken)
         {
             try

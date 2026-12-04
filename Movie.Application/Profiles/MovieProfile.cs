@@ -32,6 +32,8 @@ namespace Movie.Application.Profiles
 
             // Movie.
             CreateMap<Movie.Domain.Entities.Movie, CreateMovieDto>().ReverseMap();
+            CreateMap<Movie.Domain.Entities.Movie, CreateMovieWithMovieDetailsDto>().ReverseMap();
+            CreateMap<Movie.Domain.Entities.Movie, CreateMovieWithMovieDetailsAndGenresDto>().ReverseMap();
             CreateMap<Movie.Domain.Entities.Movie, MovieDto>().ReverseMap();
             CreateMap<Movie.Domain.Entities.Movie, MovieDto>()
                 .ForMember(movieDto => movieDto.Actors,
@@ -46,6 +48,7 @@ namespace Movie.Application.Profiles
 
             // MovieDetails.
             CreateMap<MovieDetails, CreateMovieWithMovieDetailsDto>().ReverseMap();
+            CreateMap<MovieDetails, CreateMovieWithMovieDetailsAndGenresDto>().ReverseMap();
             CreateMap<MovieDetails, MovieDetailsDto>().ReverseMap();
             CreateMap<MovieDetails, UpdateMovieDetailsDto>().ReverseMap();
             CreateMap<MovieDetails, UpdateMovieWithMovieDetailsDto>().ReverseMap();
