@@ -75,7 +75,7 @@ namespace MovieApi.Controllers
 
                 if (!movieExists)
                 {
-                    return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createGenreWithMovieDto.MovieId} not found.");
+                    return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {createGenreWithMovieDto.MovieId} not found.");
                 }
 
                 var genreDto = await genreService.CreateWithMovieAsync(createGenreWithMovieDto, cancellationToken);
@@ -102,14 +102,14 @@ namespace MovieApi.Controllers
 
                 if (id <= 0)
                 {
-                    return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+                    return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
                 }
 
                 var exists = await genreService.ExistsAsync(id, cancellationToken);
 
                 if (!exists)
                 {
-                    return StatusCode(StatusCodes.Status404NotFound);
+                    return StatusCode(StatusCodes.Status404NotFound, $"Genre with Id {id} not found.");
                 }
 
                 await genreService.DeleteAsync(id, cancellationToken);
@@ -155,14 +155,14 @@ namespace MovieApi.Controllers
 
                 if (id <= 0)
                 {
-                    return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+                    return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
                 }
 
                 var genreDto = await genreService.ReadByIdAsync(id, cancellationToken);
 
                 if (genreDto.IsNullObject)
                 {
-                    return StatusCode(StatusCodes.Status404NotFound);
+                    return StatusCode(StatusCodes.Status404NotFound, $"Genre with Id {id} not found.");
                 }
 
                 return StatusCode(StatusCodes.Status200OK, genreDto);
@@ -201,7 +201,7 @@ namespace MovieApi.Controllers
 
                 if (!exists)
                 {
-                    return StatusCode(StatusCodes.Status404NotFound);
+                    return StatusCode(StatusCodes.Status404NotFound, $"Genre with Id {updateGenreDto.Id} not found.");
                 }
 
                 await genreService.UpdateAsync(updateGenreDto, cancellationToken);

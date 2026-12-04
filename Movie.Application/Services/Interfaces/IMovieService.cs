@@ -1,11 +1,11 @@
-﻿using Movie.Application.Dtos.Movies;
+﻿using Microsoft.AspNetCore.Mvc;
+using Movie.Application.Dtos.MovieGenres;
+using Movie.Application.Dtos.Movies;
 
 namespace Movie.Application.Services.Interfaces
 {
     public interface IMovieService
     {
-        //Task<MovieDto> CreateAsync(CreateMovieDto createMovieDto, CancellationToken cancellationToken);
-
         Task<MovieDto> CreateWithMovieDetailsAsync(CreateMovieWithMovieDetailsDto createMovieWithMovieDetailsDto, CancellationToken cancellationToken);
 
         Task<MovieDto> DeleteAsync(int id, CancellationToken cancellationToken);
@@ -13,6 +13,8 @@ namespace Movie.Application.Services.Interfaces
         Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);
 
         Task<IEnumerable<MovieDto>> ReadAllAsync(CancellationToken cancellationToken);
+
+        Task<IEnumerable<MovieDto>> ReadByActorNameAndGenreNameAsync(string actorName, string genreName, CancellationToken cancellationToken);
 
         Task<IEnumerable<MovieDto>> ReadByActorNameAsync(string actorName, CancellationToken cancellationToken);
 
@@ -24,7 +26,7 @@ namespace Movie.Application.Services.Interfaces
 
         Task<MovieDto> UpdateAsync(UpdateMovieDto updateMovieDto, CancellationToken cancellationToken);
 
-        Task<MovieDto> UpdateGenresAsync(UpdateMovieGenresDto updateMovieGenresDto, CancellationToken cancellationToken);
+        Task<IEnumerable<MovieGenreDto>> UpdateGenresAsync(UpdateMovieGenresDto updateMovieGenresDto, CancellationToken cancellationToken);
 
         Task<MovieDto> UpdateWithMovieDetailsAsync(UpdateMovieWithMovieDetailsDto updateMovieWithMovieDetailsDto, CancellationToken cancellationToken);
     }

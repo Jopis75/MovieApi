@@ -73,7 +73,7 @@ public class ActorsController(
 
             if (!movieExists)
             {
-                return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createActorWithMovieDto.MovieId} not found.");
+                return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {createActorWithMovieDto.MovieId} not found.");
             }
 
             var actorDto = await actorService.CreateWithMovieAsync(createActorWithMovieDto, cancellationToken);
@@ -100,14 +100,14 @@ public class ActorsController(
 
             if (id <= 0)
             {
-                return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+                return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
             }
 
             var exists = await actorService.ExistsAsync(id, cancellationToken);
 
             if (!exists)
             {
-                return StatusCode(StatusCodes.Status404NotFound);
+                return StatusCode(StatusCodes.Status404NotFound, $"Actor with Id {id} not found.");
             }
 
             await actorService.DeleteAsync(id, cancellationToken);
@@ -153,14 +153,14 @@ public class ActorsController(
 
             if (id <= 0)
             {
-                return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+                return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
             }
 
             var actorDto = await actorService.ReadByIdAsync(id, cancellationToken);
 
             if (actorDto.IsNullObject)
             {
-                return StatusCode(StatusCodes.Status404NotFound);
+                return StatusCode(StatusCodes.Status404NotFound, $"Actor with Id {id} not found.");
             }
 
             return StatusCode(StatusCodes.Status200OK, actorDto);
@@ -199,7 +199,7 @@ public class ActorsController(
 
             if (!exists)
             {
-                return StatusCode(StatusCodes.Status404NotFound);
+                return StatusCode(StatusCodes.Status404NotFound, $"Actor with Id {updateActorDto.Id} not found.");
             }
 
             await actorService.UpdateAsync(updateActorDto, cancellationToken);

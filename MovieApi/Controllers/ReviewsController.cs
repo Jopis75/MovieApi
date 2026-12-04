@@ -41,7 +41,7 @@ namespace MovieApi.Controllers
 
                 if (!movieExists)
                 {
-                    return StatusCode(StatusCodes.Status404NotFound, $"MovieId {createReviewDto.MovieId} not found.");
+                    return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {createReviewDto.MovieId} not found.");
                 }
 
                 var reviewDto = await reviewService.CreateAsync(createReviewDto, cancellationToken);
@@ -68,14 +68,14 @@ namespace MovieApi.Controllers
 
                 if (id <= 0)
                 {
-                    return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+                    return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
                 }
 
                 var exists = await reviewService.ExistsAsync(id, cancellationToken);
 
                 if (!exists)
                 {
-                    return StatusCode(StatusCodes.Status404NotFound);
+                    return StatusCode(StatusCodes.Status404NotFound, $"Review with Id {id} not found.");
                 }
 
                 await reviewService.DeleteAsync(id, cancellationToken);
@@ -121,14 +121,14 @@ namespace MovieApi.Controllers
 
                 if (id <= 0)
                 {
-                    return StatusCode(StatusCodes.Status400BadRequest, "id must be greater than 0.");
+                    return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
                 }
 
                 var reviewDto = await reviewService.ReadByIdAsync(id, cancellationToken);
 
                 if (reviewDto.IsNullObject)
                 {
-                    return StatusCode(StatusCodes.Status404NotFound);
+                    return StatusCode(StatusCodes.Status404NotFound, $"Review with Id {id} not found.");
                 }
 
                 return StatusCode(StatusCodes.Status200OK, reviewDto);
@@ -151,7 +151,7 @@ namespace MovieApi.Controllers
 
                 if (string.IsNullOrEmpty(reviewerName))
                 {
-                    return StatusCode(StatusCodes.Status400BadRequest, "reviewerName is required.");
+                    return StatusCode(StatusCodes.Status400BadRequest, "ReviewerName is required.");
                 }
 
                 var reviewDtos = await reviewService.ReadByReviewerNameAsync(reviewerName, cancellationToken);
@@ -192,7 +192,7 @@ namespace MovieApi.Controllers
 
                 if (!exists)
                 {
-                    return StatusCode(StatusCodes.Status404NotFound);
+                    return StatusCode(StatusCodes.Status404NotFound, $"Review with Id {updateReviewDto.Id} not found.");
                 }
 
                 await reviewService.UpdateAsync(updateReviewDto, cancellationToken);

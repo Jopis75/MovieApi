@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Movie.Application.Dtos.MovieGenres;
 using Movie.Application.Dtos.Movies;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Application.Services.Interfaces;
@@ -128,6 +129,26 @@ namespace Movie.Application.Services
             }
         }
 
+        public async Task<IEnumerable<MovieDto>> ReadByActorNameAndGenreNameAsync(string actorName, string genreName, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var movies = await unitOfWork.MovieRepository.ReadByActorNameAndGenreNameAsync(actorName, genreName, cancellationToken);
+
+                return movies.Select(mapper.Map<MovieDto>);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+        }
+
         public async Task<IEnumerable<MovieDto>> ReadByActorNameAsync(string actorName, CancellationToken cancellationToken)
         {
             try
@@ -235,33 +256,32 @@ namespace Movie.Application.Services
             }
         }
 
-        public async Task<MovieDto> UpdateGenresAsync(UpdateMovieGenresDto updateMovieGenresDto, CancellationToken cancellationToken)
+        public async Task<IEnumerable<MovieGenreDto>> UpdateGenresAsync(UpdateMovieGenresDto updateMovieGenresDto, CancellationToken cancellationToken)
         {
             try
             {
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-                //var oldMovieGenres = await unitOfWork.MovieGenreRepository.ReadByMovieIdAsync(updateMovieGenresDto.Id, cancellationToken);
+                var oldMovieGenres = await unitOfWork.MovieGenreRepository.ReadByMovieIdAsync(updateMovieGenresDto.Id, cancellationToken);
 
-                //foreach (var oldMovieGenre in oldMovieGenres)
-                //{
-                //    await unitOfWork.MovieGenreRepository.DeleteAsync(oldMovieGenre, cancellationToken);
-                //}
+                foreach (var oldMovieGenre in oldMovieGenres)
+                {
+                    await unitOfWork.MovieGenreRepository.DeleteAsync(oldMovieGenre, cancellationToken);
+                }
 
-                //var newMovieGenres = updateMovieGenresDto
-                //    .GenreIds
-                //    .Select(genreId => new MovieGenre { MovieId = updateMovieGenresDto.Id, GenreId = genreId })
-                //    .ToList();
+                var newMovieGenres = updateMovieGenresDto
+                    .GenreIds
+                    .Select(genreId => new MovieGenre { MovieId = updateMovieGenresDto.Id, GenreId = genreId })
+                    .ToList();
 
-                //foreach (var newMovieGenre in newMovieGenres)
-                //{
-                //    await unitOfWork.MovieGenreRepository.CreateAsync(newMovieGenre, cancellationToken);
-                //}
+                foreach (var newMovieGenre in newMovieGenres)
+                {
+                    await unitOfWork.MovieGenreRepository.CreateAsync(newMovieGenre, cancellationToken);
+                }
 
-                //await unitOfWork.CommitTransactionAsync(cancellationToken);
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
 
-                //return mapper.Map<MovieDto>();
-                throw new NotImplementedException();
+                return newMovieGenres.Select(mapper.Map<MovieGenreDto>);
             }
             catch (OperationCanceledException)
             {
