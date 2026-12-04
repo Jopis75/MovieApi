@@ -1,6 +1,6 @@
 ﻿using Movie.Application.Dtos.Interfaces;
 
-namespace Movie.Application.Dtos
+namespace Movie.Application.Dtos.Common
 {
     public abstract record class DtoBase : IDtoBase
     {

@@ -48,6 +48,7 @@ namespace Movie.Infrastructure.Persistence.Repositories
         {
             return await movieDbContext
                 .Set<TEntity>()
+                .AsNoTracking()
                 .AnyAsync(entity => entity.Id == id, cancellationToken);
         }
 

@@ -35,10 +35,11 @@ namespace Movie.Application.Profiles
             CreateMap<Movie.Domain.Entities.Movie, CreateMovieWithMovieDetailsDto>().ReverseMap();
             CreateMap<Movie.Domain.Entities.Movie, CreateMovieWithMovieDetailsAndGenresDto>().ReverseMap();
             CreateMap<Movie.Domain.Entities.Movie, MovieDto>().ReverseMap();
-            CreateMap<Movie.Domain.Entities.Movie, MovieDto>()
-                .ForMember(movieDto => movieDto.Actors,
+            CreateMap<Movie.Domain.Entities.Movie, MovieDetailDto>().ReverseMap();
+            CreateMap<Movie.Domain.Entities.Movie, MovieDetailDto>()
+                .ForMember(movieDetailDto => movieDetailDto.Actors,
                     cfg => cfg.MapFrom(movie => movie.MovieActors.Select(movieActor => movieActor.Actor).ToList()))
-                .ForMember(movieDto => movieDto.Genres,
+                .ForMember(movieDetailDto => movieDetailDto.Genres,
                     cfg => cfg.MapFrom(movie => movie.MovieGenres.Select(movieGenre => movieGenre.Genre).ToList()));
             CreateMap<Movie.Domain.Entities.Movie, UpdateMovieWithMovieDetailsDto>().ReverseMap();
 

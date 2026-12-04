@@ -1,4 +1,6 @@
-﻿namespace Movie.Application.Dtos.Reviews
+﻿using Movie.Application.Dtos.Common;
+
+namespace Movie.Application.Dtos.Reviews
 {
     public record class ReviewDto : DtoBase
     {

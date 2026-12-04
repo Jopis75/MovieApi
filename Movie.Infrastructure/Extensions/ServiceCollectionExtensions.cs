@@ -19,7 +19,7 @@ namespace Movie.Infrastructure.Extensions
 
         private static IServiceCollection AddDbContexts(this IServiceCollection serviceCollection, IConfiguration configuration)
         {
-            var connectionString = configuration.GetConnectionString("MovieConnectionString") ?? throw new InvalidOperationException("Connection string 'MovieDbContext' not found.");
+            var connectionString = configuration.GetConnectionString("MovieDbContext") ?? throw new InvalidOperationException("Connection string 'MovieDbContext' not found.");
             serviceCollection.AddDbContext<MovieDbContext>(options => options.UseSqlServer(connectionString));
             return serviceCollection;
         }

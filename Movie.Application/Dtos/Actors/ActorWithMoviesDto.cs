@@ -1,4 +1,5 @@
-﻿using Movie.Application.Dtos.Movies;
+﻿using Movie.Application.Dtos.Common;
+using Movie.Application.Dtos.Movies;
 
 namespace Movie.Application.Dtos.Actors
 {

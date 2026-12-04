@@ -1,4 +1,6 @@
-﻿namespace Movie.Application.Dtos.MovieDetails
+﻿using Movie.Application.Dtos.Common;
+
+namespace Movie.Application.Dtos.MovieDetails
 {
     public record class MovieDetailsDto : DtoBase
     {

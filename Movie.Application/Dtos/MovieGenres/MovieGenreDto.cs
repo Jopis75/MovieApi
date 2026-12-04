@@ -1,4 +1,6 @@
-﻿namespace Movie.Application.Dtos.MovieGenres
+﻿using Movie.Application.Dtos.Common;
+
+namespace Movie.Application.Dtos.MovieGenres
 {
     public record class MovieGenreDto : DtoBase
     {
