@@ -134,6 +134,26 @@ public class MoviesController(
     }
 
     [HttpGet]
+    [Route("ReadAllDetailAsync")]
+    [ProducesResponseType(typeof(IEnumerable<MovieDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<IEnumerable<MovieDetailDto>>> ReadAllDetailAsync()
+    {
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
+
+            var movieDetailDtos = await movieService.ReadAllDetailAsync(cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, movieDetailDtos);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
+    [HttpGet]
     [Route("ReadByActorNameAndGenreNameAsync")]
     [ProducesResponseType(typeof(IEnumerable<MovieDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -237,6 +257,37 @@ public class MoviesController(
             }
 
             return StatusCode(StatusCodes.Status200OK, movieDto);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
+    [HttpGet]
+    [Route("ReadByIdDetailAsync")]
+    [ProducesResponseType(typeof(MovieDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<MovieDetailDto>> ReadByIdDetailAsync(int id)
+    {
+        try
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
+
+            if (id <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
+            }
+
+            var movieDetailDto = await movieService.ReadByIdDetailAsync(id, cancellationToken);
+
+            if (movieDetailDto.IsNullObject)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {id} not found.");
+            }
+
+            return StatusCode(StatusCodes.Status200OK, movieDetailDto);
         }
         catch (Exception ex)
         {

@@ -170,6 +170,26 @@ namespace Movie.Application.Services
             }
         }
 
+        public async Task<IEnumerable<MovieDetailDto>> ReadAllDetailAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var movies = await unitOfWork.MovieRepository.ReadAllDetailAsync(cancellationToken);
+
+                return movies.Select(mapper.Map<MovieDetailDto>);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+        }
+
         public async Task<IEnumerable<MovieDto>> ReadByActorNameAndGenreNameAsync(string actorName, string genreName, CancellationToken cancellationToken)
         {
             try
@@ -237,6 +257,26 @@ namespace Movie.Application.Services
                 var movie = await unitOfWork.MovieRepository.ReadByIdAsync(id, cancellationToken);
 
                 return mapper.Map<MovieDto>(movie);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+        }
+
+        public async Task<MovieDetailDto> ReadByIdDetailAsync(int id, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var movie = await unitOfWork.MovieRepository.ReadByIdDetailAsync(id, cancellationToken);
+
+                return mapper.Map<MovieDetailDto>(movie);
             }
             catch (OperationCanceledException)
             {

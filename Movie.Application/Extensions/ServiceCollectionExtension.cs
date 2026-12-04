@@ -39,6 +39,7 @@ namespace Movie.Application.Extensions
             serviceCollection.AddScoped<IGenreService, GenreService>();
             serviceCollection.AddScoped<IMovieActorService, MovieActorService>();
             serviceCollection.AddScoped<IMovieDetailsService, MovieDetailsService>();
+            serviceCollection.AddScoped<IMovieGenreService, MovieGenreService>();
             serviceCollection.AddScoped<IMovieService, MovieService>();
             serviceCollection.AddScoped<IReviewService, ReviewService>();
             return serviceCollection;

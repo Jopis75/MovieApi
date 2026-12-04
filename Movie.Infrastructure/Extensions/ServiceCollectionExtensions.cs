@@ -30,6 +30,7 @@ namespace Movie.Infrastructure.Extensions
             serviceCollection.AddScoped<IGenreRepository, GenreRepository>();
             serviceCollection.AddScoped<IMovieActorRepository, MovieActorRepository>();
             serviceCollection.AddScoped<IMovieDetailsRepository, MovieDetailsRepository>();
+            serviceCollection.AddScoped<IMovieGenreRepository, MovieGenreRepository>();
             serviceCollection.AddScoped<IMovieRepository, MovieRepository>();
             serviceCollection.AddScoped<IReviewRepository, ReviewRepository>();
             return serviceCollection;
