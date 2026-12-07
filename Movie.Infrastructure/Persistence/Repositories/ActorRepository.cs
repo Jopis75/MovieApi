@@ -9,10 +9,12 @@ namespace Movie.Infrastructure.Persistence.Repositories
     {
         public async Task<bool> ExistsByNameAsync(string name, CancellationToken cancellationToken)
         {
-            return await movieDbContext
+            var exists = await movieDbContext
                 .Set<Actor>()
                 .AsNoTracking()
                 .AnyAsync(actor => EF.Functions.Like(actor.Name, $"{name}"), cancellationToken);
+
+            return exists;
         }
     }
 }

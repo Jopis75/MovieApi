@@ -9,10 +9,12 @@ namespace Movie.Infrastructure.Persistence.Repositories
     {
         public async Task<bool> ExistsByTitleAsync(string title, CancellationToken cancellationToken)
         {
-            return await movieDbContext
+            var exists = await movieDbContext
                 .Set<Movie.Domain.Entities.Movie>()
                 .AsNoTracking()
                 .AnyAsync(movie => EF.Functions.Like(movie.Title, $"{title}"), cancellationToken);
+
+            return exists;
         }
 
         public async Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadAllDetailAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
