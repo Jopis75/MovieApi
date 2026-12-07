@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Movie.Application.Dtos.Actors;
+using Movie.Application.Enums;
 using Movie.Application.Interfaces.Persistence;
 
 namespace Movie.Application.Validators.Actors
@@ -27,13 +28,27 @@ namespace Movie.Application.Validators.Actors
 
             RuleFor(createActorWithMovieDto => createActorWithMovieDto.BirthYear)
                 .GreaterThanOrEqualTo(DateTime.MinValue.Year)
-                .WithMessage("{PropertyName}" + $" must be greater than or equal to {DateTime.MinValue.Year}.");
-
-            RuleFor(createActorWithMovieDto => createActorWithMovieDto.MovieId)
-                .GreaterThanOrEqualTo(DateTime.MinValue.Year)
                 .WithMessage("{PropertyName}" + $" must be greater than or equal to {DateTime.MinValue.Year}.")
                 .LessThanOrEqualTo(DateTime.Now.Year)
                 .WithMessage("{PropertyName}" + $" must be less than or equal to {DateTime.Now.Year}.");
+
+            RuleFor(createActorWithMovieDto => createActorWithMovieDto.MovieId)
+                .GreaterThan(0)
+                .WithMessage("{PropertyName} must be greater than 0.");
+
+            RuleFor(createActorWithMovieDto => createActorWithMovieDto.MovieId)
+                .MustAsync(async (movieId, cancellationToken) =>
+                {
+                    var movie = await _unitOfWork.MovieRepository.ReadByIdDetailAsync(movieId, cancellationToken);
+
+                    if (movie.MovieGenres.Any(movieGenre => movieGenre.Genre.Name == GenreType.Documentary.ToString()))
+                    {
+                        return movie.MovieActors.Count < 10 && movie.MovieDetails.Budget <= 10000000.0M;
+                    }
+
+                    return true;
+                })
+                .WithMessage("{PropertyName} must be unique.");
         }
     }
 }

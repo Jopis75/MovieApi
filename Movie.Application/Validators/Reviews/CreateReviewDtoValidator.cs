@@ -1,12 +1,17 @@
 ﻿using FluentValidation;
 using Movie.Application.Dtos.Reviews;
+using Movie.Application.Interfaces.Persistence;
 
 namespace Movie.Application.Validators.Reviews
 {
     public class CreateReviewDtoValidator : AbstractValidator<CreateReviewDto>
     {
-        public CreateReviewDtoValidator()
+        private readonly IUnitOfWork _unitOfWork;
+
+        public CreateReviewDtoValidator(IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
+
             RuleFor(createReviewDto => createReviewDto.ReviewerName)
                 .NotNull()
                 .NotEmpty()
@@ -24,6 +29,23 @@ namespace Movie.Application.Validators.Reviews
             RuleFor(createReviewDto => createReviewDto.MovieId)
                 .GreaterThan(0)
                 .WithMessage("{PropertyName} must be greater than 0.");
+
+            RuleFor(createReviewDto => createReviewDto.MovieId)
+                .MustAsync(async (movieId, cancellationToken) =>
+                {
+                    var movie = await _unitOfWork.MovieRepository.ReadByIdAsync(movieId, cancellationToken);
+                    var count = await _unitOfWork.ReviewRepository.CountByMovieIdAsync(movieId, cancellationToken);
+
+                    if (movie.Year < DateTime.Now.Year - 20)
+                    {
+                        return count < 5;
+                    }
+                    else
+                    {
+                        return count < 10;
+                    }
+                })
+                .WithMessage("{PropertyName} must be...");
         }
     }
 }
