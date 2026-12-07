@@ -64,7 +64,6 @@ namespace Movie.Application.Profiles
             // Review.
             CreateMap<Review, CreateReviewDto>().ReverseMap();
             CreateMap<Review, ReviewDto>().ReverseMap();
-            CreateMap<Review, ReviewWithMovieDto>().ReverseMap();
             CreateMap<Review, UpdateReviewDto>().ReverseMap();
         }
     }

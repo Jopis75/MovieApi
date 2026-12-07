@@ -1,4 +1,5 @@
 ﻿using Movie.Application.Dtos.Interfaces;
+using System.Text.Json.Serialization;
 
 namespace Movie.Application.Dtos.Common
 {
@@ -6,6 +7,7 @@ namespace Movie.Application.Dtos.Common
     {
         public int Id { get; set; }
 
+        [JsonIgnore]
         public bool IsNullObject => Id == 0;
     }
 }

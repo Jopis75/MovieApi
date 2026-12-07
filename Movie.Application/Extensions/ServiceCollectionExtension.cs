@@ -35,7 +35,7 @@ namespace Movie.Application.Extensions
 
         private static IServiceCollection AddServices(this IServiceCollection serviceCollection)
         {
-            serviceCollection.AddScoped<IMovieService, MovieService>();
+            serviceCollection.AddScoped<IActorService, ActorService>();
             serviceCollection.AddScoped<IGenreService, GenreService>();
             serviceCollection.AddScoped<IMovieActorService, MovieActorService>();
             serviceCollection.AddScoped<IMovieDetailsService, MovieDetailsService>();

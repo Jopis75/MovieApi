@@ -1,17 +1,19 @@
-﻿namespace Movie.Application.Interfaces.Persistence
+﻿using Movie.Application.Dtos.Common;
+
+namespace Movie.Application.Interfaces.Persistence
 {
     public interface IMovieRepository : IRepositoryBase<Movie.Domain.Entities.Movie>
     {
-        Task<IEnumerable<Movie.Domain.Entities.Movie>> ReadAllDetailAsync(CancellationToken cancellationToken);
+        Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadAllDetailAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<IEnumerable<Movie.Domain.Entities.Movie>> ReadByActorNameAndGenreNameAsync(string actorName, string genreName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadByActorNameAndGenreNameDetailAsync(string actorName, string genreName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<IEnumerable<Movie.Domain.Entities.Movie>> ReadByActorNameAsync(string actorName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadByActorNameDetailAsync(string actorName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<IEnumerable<Movie.Domain.Entities.Movie>> ReadByGenreNameAsync(string genreName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadByGenreNameDetailAsync(string genreName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<Movie.Domain.Entities.Movie> ReadByIdDetailAsync(int id, CancellationToken cancellationToken);
 
-        Task<IEnumerable<Movie.Domain.Entities.Movie>> ReadByReviewerNameAsync(string reviewerName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadByReviewerNameDetailAsync(string reviewerName, int pageIndex, int pageSize, CancellationToken cancellationToken);
     }
 }

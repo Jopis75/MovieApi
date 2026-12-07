@@ -19,10 +19,10 @@ public class ActorsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ActorDto>> CreateAsync(CreateActorDto createActorDto)
     {
+        var cancellationToken = new CancellationTokenSource().Token;
+
         try
         {
-            var cancellationToken = new CancellationTokenSource().Token;
-
             if (createActorDto == null)
             {
                 return StatusCode(StatusCodes.Status400BadRequest);
@@ -53,10 +53,10 @@ public class ActorsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ActorDto>> CreateWithMovieAsync(CreateActorWithMovieDto createActorWithMovieDto)
     {
+        var cancellationToken = new CancellationTokenSource().Token;
+
         try
         {
-            var cancellationToken = new CancellationTokenSource().Token;
-
             if (createActorWithMovieDto == null)
             {
                 return StatusCode(StatusCodes.Status400BadRequest);
@@ -94,10 +94,10 @@ public class ActorsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> DeleteAsync(int id)
     {
+        var cancellationToken = new CancellationTokenSource().Token;
+
         try
         {
-            var cancellationToken = new CancellationTokenSource().Token;
-
             if (id <= 0)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
@@ -126,10 +126,10 @@ public class ActorsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<IEnumerable<ActorWithMoviesDto>>> ReadAllAsync()
     {
+        var cancellationToken = new CancellationTokenSource().Token;
+
         try
         {
-            var cancellationToken = new CancellationTokenSource().Token;
-
             var actorDtos = await actorService.ReadAllAsync(cancellationToken);
 
             return StatusCode(StatusCodes.Status200OK, actorDtos);
@@ -147,10 +147,10 @@ public class ActorsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ActorWithMoviesDto>> ReadByIdAsync(int id)
     {
+        var cancellationToken = new CancellationTokenSource().Token;
+
         try
         {
-            var cancellationToken = new CancellationTokenSource().Token;
-
             if (id <= 0)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
@@ -179,10 +179,10 @@ public class ActorsController(
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> UpdateAsync(UpdateActorDto updateActorDto)
     {
+        var cancellationToken = new CancellationTokenSource().Token;
+
         try
         {
-            var cancellationToken = new CancellationTokenSource().Token;
-
             if (updateActorDto == null)
             {
                 return StatusCode(StatusCodes.Status400BadRequest);

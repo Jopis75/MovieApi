@@ -21,10 +21,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ReviewDto>> CreateAsync(CreateReviewDto createReviewDto)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (createReviewDto == null)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest);
@@ -62,10 +62,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync(int id)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (id <= 0)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
@@ -90,14 +90,14 @@ namespace MovieApi.Controllers
 
         [HttpGet]
         [Route("ReadAllAsync")]
-        [ProducesResponseType(typeof(IEnumerable<ReviewWithMovieDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(IEnumerable<ReviewDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<ReviewWithMovieDto>>> ReadAllAsync()
+        public async Task<ActionResult<IEnumerable<ReviewDto>>> ReadAllAsync()
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 var reviewDtos = await reviewService.ReadAllAsync(cancellationToken);
 
                 return StatusCode(StatusCodes.Status200OK, reviewDtos);
@@ -110,15 +110,15 @@ namespace MovieApi.Controllers
 
         [HttpGet]
         [Route("ReadByIdAsync")]
-        [ProducesResponseType(typeof(ReviewWithMovieDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ReviewDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<ReviewWithMovieDto>> ReadByIdAsync(int id)
+        public async Task<ActionResult<ReviewDto>> ReadByIdAsync(int id)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (id <= 0)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
@@ -145,10 +145,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<IEnumerable<ReviewDto>>> ReadByReviewerNameAsync(string reviewerName)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (string.IsNullOrEmpty(reviewerName))
                 {
                     return StatusCode(StatusCodes.Status400BadRequest, "ReviewerName is required.");
@@ -172,10 +172,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UpdateAsync(UpdateReviewDto updateReviewDto)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (updateReviewDto == null)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest);

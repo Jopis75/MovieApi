@@ -1,4 +1,5 @@
-﻿using Movie.Application.Dtos.MovieGenres;
+﻿using Movie.Application.Dtos.Common;
+using Movie.Application.Dtos.MovieGenres;
 using Movie.Application.Dtos.Movies;
 
 namespace Movie.Application.Services.Interfaces
@@ -15,19 +16,19 @@ namespace Movie.Application.Services.Interfaces
 
         Task<IEnumerable<MovieDto>> ReadAllAsync(CancellationToken cancellationToken);
 
-        Task<IEnumerable<MovieDetailDto>> ReadAllDetailAsync(CancellationToken cancellationToken);
+        Task<PaginatedResultDto<MovieDetailDto>> ReadAllDetailAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<IEnumerable<MovieDto>> ReadByActorNameAndGenreNameAsync(string actorName, string genreName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<MovieDetailDto>> ReadByActorNameAndGenreNameDetailAsync(string actorName, string genreName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<IEnumerable<MovieDto>> ReadByActorNameAsync(string actorName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<MovieDetailDto>> ReadByActorNameDetailAsync(string actorName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<IEnumerable<MovieDto>> ReadByGenreNameAsync(string genreName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<MovieDetailDto>> ReadByGenreNameDetailAsync(string genreName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<MovieDto> ReadByIdAsync(int id, CancellationToken cancellationToken);
 
         Task<MovieDetailDto> ReadByIdDetailAsync(int id, CancellationToken cancellationToken);
 
-        Task<IEnumerable<MovieDto>> ReadByReviewerNameAsync(string reviewerName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<MovieDetailDto>> ReadByReviewerNameDetailAsync(string reviewerName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<MovieDto> UpdateAsync(UpdateMovieDto updateMovieDto, CancellationToken cancellationToken);
 

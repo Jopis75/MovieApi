@@ -21,10 +21,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<GenreDto>> CreateAsync(CreateGenreDto createGenreDto)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (createGenreDto == null)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest);
@@ -55,10 +55,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<GenreDto>> CreateWithMovieAsync(CreateGenreWithMovieDto createGenreWithMovieDto)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (createGenreWithMovieDto == null)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest);
@@ -96,10 +96,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync(int id)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (id <= 0)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
@@ -128,10 +128,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<IEnumerable<GenreDto>>> ReadAllAsync()
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 var genreDtos = await genreService.ReadAllAsync(cancellationToken);
 
                 return StatusCode(StatusCodes.Status200OK, genreDtos);
@@ -149,10 +149,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<GenreDto>> ReadByIdAsync(int id)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (id <= 0)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
@@ -181,10 +181,10 @@ namespace MovieApi.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UpdateAsync(UpdateGenreDto updateGenreDto)
         {
+            var cancellationToken = new CancellationTokenSource().Token;
+
             try
             {
-                var cancellationToken = new CancellationTokenSource().Token;
-
                 if (updateGenreDto == null)
                 {
                     return StatusCode(StatusCodes.Status400BadRequest);
