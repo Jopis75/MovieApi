@@ -4,6 +4,8 @@ namespace Movie.Application.Interfaces.Persistence
 {
     public interface IMovieRepository : IRepositoryBase<Movie.Domain.Entities.Movie>
     {
+        Task<bool> ExistsByTitleAsync(string title, CancellationToken cancellationToken);
+
         Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadAllDetailAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadByActorNameAndGenreNameDetailAsync(string actorName, string genreName, int pageIndex, int pageSize, CancellationToken cancellationToken);

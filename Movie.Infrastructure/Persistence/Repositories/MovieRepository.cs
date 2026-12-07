@@ -7,6 +7,14 @@ namespace Movie.Infrastructure.Persistence.Repositories
 {
     public class MovieRepository(MovieDbContext movieDbContext) : RepositoryBase<Movie.Domain.Entities.Movie>(movieDbContext), IMovieRepository
     {
+        public async Task<bool> ExistsByTitleAsync(string title, CancellationToken cancellationToken)
+        {
+            return await movieDbContext
+                .Set<Movie.Domain.Entities.Movie>()
+                .AsNoTracking()
+                .AnyAsync(movie => EF.Functions.Like(movie.Title, $"{title}"), cancellationToken);
+        }
+
         public async Task<PaginatedResultDto<Movie.Domain.Entities.Movie>> ReadAllDetailAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             var movies = movieDbContext
