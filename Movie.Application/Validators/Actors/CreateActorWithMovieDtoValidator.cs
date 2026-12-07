@@ -41,14 +41,14 @@ namespace Movie.Application.Validators.Actors
                 {
                     var movie = await _unitOfWork.MovieRepository.ReadByIdDetailAsync(movieId, cancellationToken);
 
-                    if (movie.MovieGenres.Any(movieGenre => movieGenre.Genre.Name == GenreType.Documentary.ToString()))
+                    if (movie.MovieGenres.Any(movieGenre => movieGenre.Genre.Name.Equals(GenreType.Documentary.ToString())))
                     {
                         return movie.MovieActors.Count < 10 && movie.MovieDetails.Budget <= 10000000.0M;
                     }
 
                     return true;
                 })
-                .WithMessage("{PropertyName} must be unique.");
+                .WithMessage(createActorWithMovieDto => "Invalid value for {PropertyName}. A Documentary movie can not have greater than 10 actors and have a budget greater than 10000000.0.");
         }
     }
 }

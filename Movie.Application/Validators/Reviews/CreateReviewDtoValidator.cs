@@ -45,7 +45,7 @@ namespace Movie.Application.Validators.Reviews
                         return count < 10;
                     }
                 })
-                .WithMessage("{PropertyName} must be...");
+                .WithMessage(createReviewDto => "Invalid value for {PropertyName}. A movie can have a maximum of 5 reviews if it is older than 20 years; otherwise, it may have a maximum of 10 reviews.");
         }
     }
 }
