@@ -1,16 +1,29 @@
 ﻿using FluentValidation;
 using Movie.Application.Dtos.Actors;
+using Movie.Application.Interfaces.Persistence;
 
 namespace Movie.Application.Validators.Actors
 {
     public class CreateActorWithMovieDtoValidator : AbstractValidator<CreateActorWithMovieDto>
     {
-        public CreateActorWithMovieDtoValidator()
+        private readonly IUnitOfWork _unitOfWork;
+
+        public CreateActorWithMovieDtoValidator(IUnitOfWork unitOfWork)
         {
+            _unitOfWork = unitOfWork;
+
             RuleFor(createActorWithMovieDto => createActorWithMovieDto.Name)
                 .NotNull()
                 .NotEmpty()
                 .WithMessage("{PropertyName} is required.");
+
+            RuleFor(createActorWithMovieDto => createActorWithMovieDto.Name)
+                .MustAsync(async (name, cancellationToken) =>
+                {
+                    var exists = await _unitOfWork.ActorRepository.ExistsByNameAsync(name, cancellationToken);
+                    return !exists;
+                })
+                .WithMessage("{PropertyName} must be unique.");
 
             RuleFor(createActorWithMovieDto => createActorWithMovieDto.BirthYear)
                 .GreaterThanOrEqualTo(DateTime.MinValue.Year)
