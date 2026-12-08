@@ -2,7 +2,7 @@
 {
     public record class UpdateMovieDetailsDto
     {
-        public int MovieId { get; set; }
+        public int Id { get; set; }
 
         public string? Synopsis { get; set; }
 

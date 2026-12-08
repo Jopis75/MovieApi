@@ -160,6 +160,7 @@ namespace MovieApi.Controllers
         [HttpGet]
         [Route("ReadByIdAsync")]
         [ProducesResponseType(typeof(GenreDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<GenreDto>> ReadByIdAsync(int id)

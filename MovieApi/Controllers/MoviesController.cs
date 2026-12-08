@@ -291,6 +291,7 @@ public class MoviesController(
     [HttpGet]
     [Route("ReadByIdAsync")]
     [ProducesResponseType(typeof(MovieDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<MovieDto>> ReadByIdAsync(int id)
@@ -322,6 +323,7 @@ public class MoviesController(
     [HttpGet]
     [Route("ReadByIdDetailAsync")]
     [ProducesResponseType(typeof(MovieDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<MovieDetailDto>> ReadByIdDetailAsync(int id)
