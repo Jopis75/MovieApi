@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Movie.Infrastructure.Migrations;
 
 /// <inheritdoc />
-public partial class _20261204124817_InitialCreate : Migration
+public partial class _20261208133355_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -18,7 +18,7 @@ public partial class _20261204124817_InitialCreate : Migration
             {
                 Id = table.Column<int>(type: "int", nullable: false)
                     .Annotation("SqlServer:Identity", "1, 1"),
-                Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 BirthYear = table.Column<int>(type: "int", nullable: false)
             },
             constraints: table =>
@@ -63,7 +63,7 @@ public partial class _20261204124817_InitialCreate : Migration
                 Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 Year = table.Column<int>(type: "int", nullable: false),
                 Duration = table.Column<int>(type: "int", nullable: false),
-                MovieDetailsId = table.Column<int>(type: "int", nullable: false)
+                MovieDetailsId = table.Column<int>(type: "int", nullable: true)
             },
             constraints: table =>
             {
@@ -72,8 +72,7 @@ public partial class _20261204124817_InitialCreate : Migration
                     name: "FK_Movie_MovieDetails_MovieDetailsId",
                     column: x => x.MovieDetailsId,
                     principalTable: "MovieDetails",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                    principalColumn: "Id");
             });
 
         migrationBuilder.CreateTable(
@@ -82,8 +81,8 @@ public partial class _20261204124817_InitialCreate : Migration
             {
                 Id = table.Column<int>(type: "int", nullable: false)
                     .Annotation("SqlServer:Identity", "1, 1"),
-                MovieId = table.Column<int>(type: "int", nullable: false),
-                ActorId = table.Column<int>(type: "int", nullable: false)
+                MovieId = table.Column<int>(type: "int", nullable: true),
+                ActorId = table.Column<int>(type: "int", nullable: true)
             },
             constraints: table =>
             {
@@ -106,8 +105,8 @@ public partial class _20261204124817_InitialCreate : Migration
             {
                 Id = table.Column<int>(type: "int", nullable: false)
                     .Annotation("SqlServer:Identity", "1, 1"),
-                GenreId = table.Column<int>(type: "int", nullable: false),
-                MovieId = table.Column<int>(type: "int", nullable: false)
+                GenreId = table.Column<int>(type: "int", nullable: true),
+                MovieId = table.Column<int>(type: "int", nullable: true)
             },
             constraints: table =>
             {
@@ -142,8 +141,7 @@ public partial class _20261204124817_InitialCreate : Migration
                     name: "FK_Review_Movie_MovieId",
                     column: x => x.MovieId,
                     principalTable: "Movie",
-                    principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                    principalColumn: "Id");
             });
 
         migrationBuilder.InsertData(
@@ -253,7 +251,8 @@ public partial class _20261204124817_InitialCreate : Migration
             name: "IX_Movie_MovieDetailsId",
             table: "Movie",
             column: "MovieDetailsId",
-            unique: true);
+            unique: true,
+            filter: "[MovieDetailsId] IS NOT NULL");
 
         migrationBuilder.CreateIndex(
             name: "IX_MovieActor_ActorId",

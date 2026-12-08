@@ -15,7 +15,7 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204124817_InitialCreate";
+    public override string LastMigrationId => "20261208133355_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -38,6 +38,7 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 b.Property<string>("Name")
+                    .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.HasKey("Id");
@@ -211,7 +212,7 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Duration")
                     .HasColumnType("int");
 
-                b.Property<int>("MovieDetailsId")
+                b.Property<int?>("MovieDetailsId")
                     .HasColumnType("int");
 
                 b.Property<string>("Title")
@@ -224,7 +225,8 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("MovieDetailsId")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[MovieDetailsId] IS NOT NULL");
 
                 b.ToTable("Movie");
 
@@ -255,10 +257,10 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("ActorId")
+                b.Property<int?>("ActorId")
                     .HasColumnType("int");
 
-                b.Property<int>("MovieId")
+                b.Property<int?>("MovieId")
                     .HasColumnType("int");
 
                 b.HasKey("Id");
@@ -441,10 +443,10 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("GenreId")
+                b.Property<int?>("GenreId")
                     .HasColumnType("int");
 
-                b.Property<int>("MovieId")
+                b.Property<int?>("MovieId")
                     .HasColumnType("int");
 
                 b.HasKey("Id");
@@ -533,9 +535,7 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Movie.Domain.Entities.MovieDetails", "MovieDetails")
                     .WithOne("Movie")
-                    .HasForeignKey("Movie.Domain.Entities.Movie", "MovieDetailsId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .HasForeignKey("Movie.Domain.Entities.Movie", "MovieDetailsId");
 
                 b.Navigation("MovieDetails");
             });
@@ -544,13 +544,11 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Movie.Domain.Entities.Actor", "Actor")
                     .WithMany("MovieActors")
-                    .HasForeignKey("ActorId")
-                    .IsRequired();
+                    .HasForeignKey("ActorId");
 
                 b.HasOne("Movie.Domain.Entities.Movie", "Movie")
                     .WithMany("MovieActors")
-                    .HasForeignKey("MovieId")
-                    .IsRequired();
+                    .HasForeignKey("MovieId");
 
                 b.Navigation("Actor");
 
@@ -561,13 +559,11 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Movie.Domain.Entities.Genre", "Genre")
                     .WithMany("MovieGenres")
-                    .HasForeignKey("GenreId")
-                    .IsRequired();
+                    .HasForeignKey("GenreId");
 
                 b.HasOne("Movie.Domain.Entities.Movie", "Movie")
                     .WithMany("MovieGenres")
-                    .HasForeignKey("MovieId")
-                    .IsRequired();
+                    .HasForeignKey("MovieId");
 
                 b.Navigation("Genre");
 
@@ -579,7 +575,6 @@ partial class MovieDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Movie.Domain.Entities.Movie", "Movie")
                     .WithMany("Reviews")
                     .HasForeignKey("MovieId")
-                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("Movie");

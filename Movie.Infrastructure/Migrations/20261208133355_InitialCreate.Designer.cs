@@ -11,8 +11,8 @@ using Movie.Infrastructure.Persistence.DbContexts;
 namespace Movie.Infrastructure.Migrations;
 
 [DbContext(typeof(MovieDbContext))]
-[Migration("20261204124817_InitialCreate")]
-partial class _20261204124817_InitialCreate
+[Migration("20261208133355_InitialCreate")]
+partial class _20261208133355_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -36,6 +36,7 @@ partial class _20261204124817_InitialCreate
                     .HasColumnType("int");
 
                 b.Property<string>("Name")
+                    .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.HasKey("Id");
@@ -209,7 +210,7 @@ partial class _20261204124817_InitialCreate
                 b.Property<int>("Duration")
                     .HasColumnType("int");
 
-                b.Property<int>("MovieDetailsId")
+                b.Property<int?>("MovieDetailsId")
                     .HasColumnType("int");
 
                 b.Property<string>("Title")
@@ -222,7 +223,8 @@ partial class _20261204124817_InitialCreate
                 b.HasKey("Id");
 
                 b.HasIndex("MovieDetailsId")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[MovieDetailsId] IS NOT NULL");
 
                 b.ToTable("Movie");
 
@@ -253,10 +255,10 @@ partial class _20261204124817_InitialCreate
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("ActorId")
+                b.Property<int?>("ActorId")
                     .HasColumnType("int");
 
-                b.Property<int>("MovieId")
+                b.Property<int?>("MovieId")
                     .HasColumnType("int");
 
                 b.HasKey("Id");
@@ -439,10 +441,10 @@ partial class _20261204124817_InitialCreate
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int>("GenreId")
+                b.Property<int?>("GenreId")
                     .HasColumnType("int");
 
-                b.Property<int>("MovieId")
+                b.Property<int?>("MovieId")
                     .HasColumnType("int");
 
                 b.HasKey("Id");
@@ -531,9 +533,7 @@ partial class _20261204124817_InitialCreate
             {
                 b.HasOne("Movie.Domain.Entities.MovieDetails", "MovieDetails")
                     .WithOne("Movie")
-                    .HasForeignKey("Movie.Domain.Entities.Movie", "MovieDetailsId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    .HasForeignKey("Movie.Domain.Entities.Movie", "MovieDetailsId");
 
                 b.Navigation("MovieDetails");
             });
@@ -542,13 +542,11 @@ partial class _20261204124817_InitialCreate
             {
                 b.HasOne("Movie.Domain.Entities.Actor", "Actor")
                     .WithMany("MovieActors")
-                    .HasForeignKey("ActorId")
-                    .IsRequired();
+                    .HasForeignKey("ActorId");
 
                 b.HasOne("Movie.Domain.Entities.Movie", "Movie")
                     .WithMany("MovieActors")
-                    .HasForeignKey("MovieId")
-                    .IsRequired();
+                    .HasForeignKey("MovieId");
 
                 b.Navigation("Actor");
 
@@ -559,13 +557,11 @@ partial class _20261204124817_InitialCreate
             {
                 b.HasOne("Movie.Domain.Entities.Genre", "Genre")
                     .WithMany("MovieGenres")
-                    .HasForeignKey("GenreId")
-                    .IsRequired();
+                    .HasForeignKey("GenreId");
 
                 b.HasOne("Movie.Domain.Entities.Movie", "Movie")
                     .WithMany("MovieGenres")
-                    .HasForeignKey("MovieId")
-                    .IsRequired();
+                    .HasForeignKey("MovieId");
 
                 b.Navigation("Genre");
 
@@ -577,7 +573,6 @@ partial class _20261204124817_InitialCreate
                 b.HasOne("Movie.Domain.Entities.Movie", "Movie")
                     .WithMany("Reviews")
                     .HasForeignKey("MovieId")
-                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
                 b.Navigation("Movie");

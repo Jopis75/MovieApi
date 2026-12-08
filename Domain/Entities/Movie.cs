@@ -9,7 +9,7 @@
         // Duration in minutes.
         public int Duration { get; set; }
 
-        public int MovieDetailsId { get; set; }
+        public int? MovieDetailsId { get; set; }
 
         public virtual MovieDetails? MovieDetails { get; set; }
 

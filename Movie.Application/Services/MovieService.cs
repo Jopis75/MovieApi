@@ -84,12 +84,34 @@ namespace Movie.Application.Services
 
         public async Task<MovieDto> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            // ToDo: Remove MovieGenres, MovieActors and MovieDetails when deleting a movie.
             try
             {
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
 
-                var movie = await unitOfWork.MovieRepository.ReadByIdAsync(id, cancellationToken);
+                var movie = await unitOfWork.MovieRepository.ReadByIdDetailAsync(id, cancellationToken);
+
+                // Delete the associated MovieDetails.
+                await unitOfWork.MovieDetailsRepository.DeleteAsync(movie.MovieDetails, cancellationToken);
+
+                // Delete the associated Reviews.
+                for (var i = 0; i < movie.Reviews.Count; i++)
+                {
+                    await unitOfWork.ReviewRepository.DeleteAsync(movie.Reviews.ElementAt(i), cancellationToken);
+                }
+
+                // Delete the associated MovieGenres.
+                for (var i = 0; i < movie.MovieGenres.Count; i++)
+                {
+                    await unitOfWork.MovieGenreRepository.DeleteAsync(movie.MovieGenres.ElementAt(i), cancellationToken);
+                }
+
+                // Delete the associated MovieActors.
+                for (var i = 0; i < movie.MovieActors.Count; i++)
+                {
+                    await unitOfWork.MovieActorRepository.DeleteAsync(movie.MovieActors.ElementAt(i), cancellationToken);
+                }
+
+                // Delete the Movie.
                 var deletedMovie = await unitOfWork.MovieRepository.DeleteAsync(movie, cancellationToken);
 
                 await unitOfWork.CommitTransactionAsync(cancellationToken);

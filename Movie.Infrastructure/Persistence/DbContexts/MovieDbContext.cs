@@ -33,6 +33,10 @@ namespace Movie.Infrastructure.Persistence.DbContexts
             modelBuilder
                 .Entity<Actor>()
                 .HasKey(actor => actor.Id);
+            modelBuilder
+                .Entity<Actor>()
+                .Property(actor => actor.Name)
+                .IsRequired();
 
             // Genre.
             modelBuilder
@@ -57,12 +61,14 @@ namespace Movie.Infrastructure.Persistence.DbContexts
                 .Entity<Movie.Domain.Entities.Movie>()
                 .HasOne(movie => movie.MovieDetails)
                 .WithOne(movieDetails => movieDetails.Movie)
-                .HasForeignKey<Movie.Domain.Entities.Movie>(movie => movie.MovieDetailsId);
+                .HasForeignKey<Movie.Domain.Entities.Movie>(movie => movie.MovieDetailsId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
             modelBuilder
                 .Entity<Movie.Domain.Entities.Movie>()
                 .HasMany(movie => movie.Reviews)
                 .WithOne(review => review.Movie)
-                .HasForeignKey(review => review.MovieId);
+                .HasForeignKey(review => review.MovieId)
+                .OnDelete(DeleteBehavior.ClientSetNull);
             modelBuilder
                 .Entity<Movie.Domain.Entities.Movie>()
                 .Property(movie => movie.Title)
@@ -72,9 +78,6 @@ namespace Movie.Infrastructure.Persistence.DbContexts
             modelBuilder
                 .Entity<MovieActor>()
                 .ToTable("MovieActor");
-            modelBuilder
-                .Entity<MovieActor>()
-                .HasKey(movieActor => movieActor.Id);
             modelBuilder
                 .Entity<MovieActor>()
                 .HasKey(movieActor => movieActor.Id);
@@ -100,9 +103,6 @@ namespace Movie.Infrastructure.Persistence.DbContexts
                 .HasKey(movieDetails => movieDetails.Id);
             modelBuilder
                 .Entity<MovieDetails>()
-                .HasKey(movieDetails => movieDetails.Id);
-            modelBuilder
-                .Entity<MovieDetails>()
                 .Property(movieDetails => movieDetails.Budget)
                 .HasPrecision(18, 2);
             modelBuilder
@@ -118,9 +118,6 @@ namespace Movie.Infrastructure.Persistence.DbContexts
             modelBuilder
                 .Entity<MovieGenre>()
                 .ToTable("MovieGenre");
-            modelBuilder
-                .Entity<MovieGenre>()
-                .HasKey(movieGenre => movieGenre.Id);
             modelBuilder
                 .Entity<MovieGenre>()
                 .HasKey(movieGenre => movieGenre.Id);
