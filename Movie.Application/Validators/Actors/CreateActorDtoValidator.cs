@@ -26,8 +26,8 @@ namespace Movie.Application.Validators.Actors
                 .WithMessage("{PropertyName} must be unique.");
 
             RuleFor(createActorDto => createActorDto.BirthYear)
-                .GreaterThanOrEqualTo(DateTime.MinValue.Year)
-                .WithMessage("{PropertyName}" + $" must be greater than or equal to {DateTime.MinValue.Year}.")
+                .GreaterThanOrEqualTo(1800)
+                .WithMessage("{PropertyName}" + $" must be greater than or equal to 1800.")
                 .LessThanOrEqualTo(DateTime.Now.Year)
                 .WithMessage("{PropertyName}" + $" must be less than or equal to {DateTime.Now.Year}.");
         }

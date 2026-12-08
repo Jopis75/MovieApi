@@ -13,6 +13,7 @@ public class MoviesController(
     IValidator<CreateMovieWithMovieDetailsAndGenresDto> createMovieWithMovieDetailsAndGenresDtoValidator,
     IValidator<UpdateMovieGenresDto> updateMovieGenresDtoValidator,
     IValidator<UpdateMovieWithMovieDetailsDto> updateMovieWithMovieDetailsDtoValidator,
+    IValidator<UpdateMovieYearDto> updateMovieYearDtoValidator,
     IValidator<PaginatedRequestDto> paginatedRequestDtoValidator) : ControllerBase
 {
     [HttpPost]
@@ -470,6 +471,40 @@ public class MoviesController(
             }
 
             await movieService.UpdateWithMovieDetailsAsync(updateMovieWithMovieDetailsDto, cancellationToken);
+
+            return StatusCode(StatusCodes.Status204NoContent);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
+    [HttpPatch]
+    [Route("UpdateYearAsync")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateYearAsync(UpdateMovieYearDto updateMovieYearDto)
+    {
+        var cancellationToken = new CancellationTokenSource().Token;
+
+        try
+        {
+            if (updateMovieYearDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
+
+            var validationResult = await updateMovieYearDtoValidator.ValidateAsync(updateMovieYearDto);
+
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            await movieService.UpdateYearAsync(updateMovieYearDto, cancellationToken);
 
             return StatusCode(StatusCodes.Status204NoContent);
         }

@@ -12,6 +12,10 @@ namespace Movie.Application.Validators.Movies
         {
             _unitOfWork = unitOfWork;
 
+            RuleFor(updateMovieDto => updateMovieDto.Id)
+                .GreaterThan(0)
+                .WithMessage("{PropertyName} must be greater than 0.");
+
             RuleFor(updateMovieDto => updateMovieDto.Title)
                 .NotNull()
                 .NotEmpty()

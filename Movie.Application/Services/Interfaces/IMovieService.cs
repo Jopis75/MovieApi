@@ -35,5 +35,7 @@ namespace Movie.Application.Services.Interfaces
         Task<IEnumerable<MovieGenreDto>> UpdateGenresAsync(UpdateMovieGenresDto updateMovieGenresDto, CancellationToken cancellationToken);
 
         Task<MovieDto> UpdateWithMovieDetailsAsync(UpdateMovieWithMovieDetailsDto updateMovieWithMovieDetailsDto, CancellationToken cancellationToken);
+
+        Task<MovieDto> UpdateYearAsync(UpdateMovieYearDto updateMovieYearDto, CancellationToken cancellationToken);
     }
 }

@@ -42,6 +42,7 @@ namespace Movie.Application.Profiles
                 .ForMember(movieDetailDto => movieDetailDto.Genres,
                     cfg => cfg.MapFrom(movie => movie.MovieGenres.Select(movieGenre => movieGenre.Genre).ToList()));
             CreateMap<Movie.Domain.Entities.Movie, UpdateMovieWithMovieDetailsDto>().ReverseMap();
+            CreateMap<Movie.Domain.Entities.Movie, UpdateMovieYearDto>().ReverseMap();
 
             // MovieActor.
             CreateMap<MovieActor, CreateActorWithMovieDto>().ReverseMap();
