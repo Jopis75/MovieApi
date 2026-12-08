@@ -234,15 +234,5 @@ namespace Movie.Application.Services
                 throw;
             }
         }
-
-        Task<PaginationResponseDto<GenreDto>> IGenreService.ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
-
-        Task<PaginationResponseDto<GenreDto>> IGenreService.ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

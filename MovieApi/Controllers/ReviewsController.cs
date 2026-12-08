@@ -170,6 +170,13 @@ namespace MovieApi.Controllers
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
+                var exists = await movieService.ExistsAsync(movieId, cancellationToken);
+
+                if (!exists)
+                {
+                    return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {movieId} not found.");
+                }
+
                 var paginatedResultDto = await reviewService.ReadByMovieIdAsync(movieId, paginationRequestDto.PageIndex, paginationRequestDto.PageSize, cancellationToken);
 
                 return StatusCode(StatusCodes.Status200OK, paginatedResultDto);

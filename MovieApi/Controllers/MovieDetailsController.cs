@@ -8,6 +8,7 @@ using Movie.Application.Services.Interfaces;
 [ApiController]
 public class MovieDetailsController(
     IMovieDetailsService movieDetailsService,
+    IMovieService movieService,
     IValidator<PaginationRequestDto> paginationRequestDtoValidator,
     IValidator<UpdateMovieDetailsDto> updateMovieDetailsDtoValidator) : ControllerBase
 {
@@ -136,6 +137,13 @@ public class MovieDetailsController(
             if (!validationResult.IsValid)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var exists = await movieService.ExistsAsync(movieId, cancellationToken);
+
+            if (!exists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {movieId} not found.");
             }
 
             var paginatedResultDto = await movieDetailsService.ReadByMovieIdAsync(movieId, paginationRequestDto.PageIndex, paginationRequestDto.PageSize, cancellationToken);
