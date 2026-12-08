@@ -5,8 +5,8 @@ namespace Movie.Application.Interfaces.Persistence
 {
     public interface IMovieDetailsRepository : IRepositoryBase<MovieDetails>
     {
-        Task<PaginatedResultDto<MovieDetails>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
+        Task<PaginationResponseDto<MovieDetails>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<PaginatedResultDto<MovieDetails>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
+        Task<PaginationResponseDto<MovieDetails>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
     }
 }

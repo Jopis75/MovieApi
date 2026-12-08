@@ -18,7 +18,7 @@ namespace Movie.Infrastructure.Persistence.Repositories
             return exists;
         }
 
-        public async Task<PaginatedResultDto<Genre>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<Genre>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             var genres = movieDbContext
                 .Set<Genre>()
@@ -27,10 +27,10 @@ namespace Movie.Infrastructure.Persistence.Repositories
             var totalCount = await genres.CountAsync(cancellationToken);
             var paginatedGenres = await genres.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
 
-            return new PaginatedResultDto<Genre>(paginatedGenres, pageIndex, pageSize, totalCount);
+            return new PaginationResponseDto<Genre>(paginatedGenres, pageIndex, pageSize, totalCount);
         }
 
-        public async Task<PaginatedResultDto<Genre>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<Genre>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             var genres = movieDbContext
                 .Set<Genre>()
@@ -41,7 +41,7 @@ namespace Movie.Infrastructure.Persistence.Repositories
             var totalCount = await genres.CountAsync(cancellationToken);
             var paginatedGenres = await genres.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
 
-            return new PaginatedResultDto<Genre>(paginatedGenres, pageIndex, pageSize, totalCount);
+            return new PaginationResponseDto<Genre>(paginatedGenres, pageIndex, pageSize, totalCount);
         }
     }
 }

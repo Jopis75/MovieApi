@@ -126,10 +126,10 @@ namespace MovieApi.Controllers
 
         [HttpGet]
         [Route("ReadAllAsync")]
-        [ProducesResponseType(typeof(PaginatedResultDto<GenreDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(PaginationResponseDto<GenreDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<PaginatedResultDto<GenreDto>>> ReadAllAsync([FromQuery] PaginatedRequestDto paginatedRequestDto)
+        public async Task<ActionResult<PaginationResponseDto<GenreDto>>> ReadAllAsync([FromQuery] PaginatedRequestDto paginatedRequestDto)
         {
             var cancellationToken = new CancellationTokenSource().Token;
 
@@ -191,10 +191,10 @@ namespace MovieApi.Controllers
 
         [HttpGet]
         [Route("ReadByMovieIdAsync")]
-        [ProducesResponseType(typeof(PaginatedResultDto<GenreDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(PaginationResponseDto<GenreDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<PaginatedResultDto<GenreDto>>> ReadByMovieIdAsync(int movieId, [FromQuery] PaginatedRequestDto paginatedRequestDto)
+        public async Task<ActionResult<PaginationResponseDto<GenreDto>>> ReadByMovieIdAsync(int movieId, [FromQuery] PaginatedRequestDto paginatedRequestDto)
         {
             var cancellationToken = new CancellationTokenSource().Token;
 

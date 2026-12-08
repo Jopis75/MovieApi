@@ -19,7 +19,7 @@ namespace Movie.Infrastructure.Persistence.Repositories
             return count;
         }
 
-        public async Task<PaginatedResultDto<Review>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<Review>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             var reviews = movieDbContext
                 .Set<Review>()
@@ -30,10 +30,10 @@ namespace Movie.Infrastructure.Persistence.Repositories
             var totalCount = await reviews.CountAsync(cancellationToken);
             var paginatedReviews = await reviews.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
 
-            return new PaginatedResultDto<Review>(paginatedReviews, pageIndex, pageSize, totalCount);
+            return new PaginationResponseDto<Review>(paginatedReviews, pageIndex, pageSize, totalCount);
         }
 
-        public async Task<PaginatedResultDto<Review>> ReadByReviewerNameAsync(string reviewName, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<Review>> ReadByReviewerNameAsync(string reviewName, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             var reviews = movieDbContext
                 .Set<Review>()
@@ -43,7 +43,7 @@ namespace Movie.Infrastructure.Persistence.Repositories
             var totalCount = await reviews.CountAsync(cancellationToken);
             var paginatedReviews = await reviews.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
 
-            return new PaginatedResultDto<Review>(paginatedReviews, pageIndex, pageSize, totalCount);
+            return new PaginationResponseDto<Review>(paginatedReviews, pageIndex, pageSize, totalCount);
         }
     }
 }

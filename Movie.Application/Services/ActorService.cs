@@ -142,16 +142,16 @@ namespace Movie.Application.Services
             }
         }
 
-        public async Task<PaginatedResultDto<ActorDto>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<ActorDto>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             try
             {
                 pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResultDto = await unitOfWork.ActorRepository.ReadAllAsync(pageIndex, pageSize, cancellationToken);
-                var actorDtos = paginatedResultDto.Items.Select(mapper.Map<ActorDto>);
+                var paginationResponseDto = await unitOfWork.ActorRepository.ReadAllAsync(pageIndex, pageSize, cancellationToken);
+                var actorDtos = paginationResponseDto.Items.Select(mapper.Map<ActorDto>);
 
-                return new PaginatedResultDto<ActorDto>(actorDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
+                return new PaginationResponseDto<ActorDto>(actorDtos, paginationResponseDto.PageIndex, paginationResponseDto.PageSize, paginationResponseDto.TotalCount);
             }
             catch (OperationCanceledException)
             {
@@ -185,16 +185,16 @@ namespace Movie.Application.Services
             }
         }
 
-        public async Task<PaginatedResultDto<ActorDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<ActorDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             try
             {
                 pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResultDto = await unitOfWork.ActorRepository.ReadByMovieIdAsync(movieId, pageIndex, pageSize, cancellationToken);
-                var actorDtos = paginatedResultDto.Items.Select(mapper.Map<ActorDto>);
+                var paginationResponseDto = await unitOfWork.ActorRepository.ReadByMovieIdAsync(movieId, pageIndex, pageSize, cancellationToken);
+                var actorDtos = paginationResponseDto.Items.Select(mapper.Map<ActorDto>);
 
-                return new PaginatedResultDto<ActorDto>(actorDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
+                return new PaginationResponseDto<ActorDto>(actorDtos, paginationResponseDto.PageIndex, paginationResponseDto.PageSize, paginationResponseDto.TotalCount);
             }
             catch (OperationCanceledException)
             {

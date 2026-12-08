@@ -1,8 +1,8 @@
 ﻿namespace Movie.Application.Dtos.Common
 {
-    public record class PaginatedResultDto<T>
+    public record class PaginationResponseDto<T>
     {
-        public PaginatedResultDto(IEnumerable<T> items, int pageIndex, int pageSize, int totalCount)
+        public PaginationResponseDto(IEnumerable<T> items, int pageIndex, int pageSize, int totalCount)
         {
             Items = items;
             PageIndex = pageIndex;

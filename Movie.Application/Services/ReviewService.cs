@@ -124,16 +124,16 @@ namespace Movie.Application.Services
             }
         }
 
-        public async Task<PaginatedResultDto<ReviewDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<ReviewDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             try
             {
                 pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResultDto = await unitOfWork.ReviewRepository.ReadByMovieIdAsync(movieId, pageIndex, pageSize, cancellationToken);
-                var reviewDtos = paginatedResultDto.Items.Select(mapper.Map<ReviewDto>);
+                var paginationResponseDto = await unitOfWork.ReviewRepository.ReadByMovieIdAsync(movieId, pageIndex, pageSize, cancellationToken);
+                var reviewDtos = paginationResponseDto.Items.Select(mapper.Map<ReviewDto>);
 
-                return new PaginatedResultDto<ReviewDto>(reviewDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
+                return new PaginationResponseDto<ReviewDto>(reviewDtos, paginationResponseDto.PageIndex, paginationResponseDto.PageSize, paginationResponseDto.TotalCount);
             }
             catch (OperationCanceledException)
             {
@@ -147,16 +147,16 @@ namespace Movie.Application.Services
             }
         }
 
-        public async Task<PaginatedResultDto<ReviewDto>> ReadByReviewerNameAsync(string reviewerName, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<ReviewDto>> ReadByReviewerNameAsync(string reviewerName, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             try
             {
                 pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResultDto = await unitOfWork.ReviewRepository.ReadByReviewerNameAsync(reviewerName, pageIndex, pageSize, cancellationToken);
-                var reviewDtos = paginatedResultDto.Items.Select(mapper.Map<ReviewDto>);
+                var paginationResponseDto = await unitOfWork.ReviewRepository.ReadByReviewerNameAsync(reviewerName, pageIndex, pageSize, cancellationToken);
+                var reviewDtos = paginationResponseDto.Items.Select(mapper.Map<ReviewDto>);
 
-                return new PaginatedResultDto<ReviewDto>(reviewDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
+                return new PaginationResponseDto<ReviewDto>(reviewDtos, paginationResponseDto.PageIndex, paginationResponseDto.PageSize, paginationResponseDto.TotalCount);
             }
             catch (OperationCanceledException)
             {

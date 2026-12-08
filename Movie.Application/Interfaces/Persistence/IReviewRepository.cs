@@ -7,8 +7,8 @@ namespace Movie.Application.Interfaces.Persistence
     {
         Task<int> CountByMovieIdAsync(int movieId, CancellationToken cancellationToken);
 
-        Task<PaginatedResultDto<Review>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
+        Task<PaginationResponseDto<Review>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<PaginatedResultDto<Review>> ReadByReviewerNameAsync(string reviewName, int pageIndex, int pageSize, CancellationToken cancellationToken);
+        Task<PaginationResponseDto<Review>> ReadByReviewerNameAsync(string reviewName, int pageIndex, int pageSize, CancellationToken cancellationToken);
     }
 }

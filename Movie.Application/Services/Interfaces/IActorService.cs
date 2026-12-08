@@ -15,11 +15,11 @@ namespace Movie.Application.Services.Interfaces
 
         Task<IEnumerable<ActorDto>> ReadAllAsync(CancellationToken cancellationToken);
 
-        Task<PaginatedResultDto<ActorDto>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
+        Task<PaginationResponseDto<ActorDto>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<ActorDto> ReadByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<PaginatedResultDto<ActorDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
+        Task<PaginationResponseDto<ActorDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<ActorDto> UpdateAsync(UpdateActorDto updateActorDto, CancellationToken cancellationToken);
     }
