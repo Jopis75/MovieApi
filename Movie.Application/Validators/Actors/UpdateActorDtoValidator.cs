@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Movie.Application.Dtos.Actors;
 using Movie.Application.Interfaces.Persistence;
+using System.Xml.Linq;
 
 namespace Movie.Application.Validators.Actors
 {
@@ -21,13 +22,13 @@ namespace Movie.Application.Validators.Actors
                 .NotEmpty()
                 .WithMessage("{PropertyName} is required.");
 
-            RuleFor(updateActorDto => updateActorDto.Name)
-                .MustAsync(async (name, cancellationToken) =>
+            RuleFor(updateActorDto => updateActorDto)
+                .MustAsync(async (updateActorDto, cancellationToken) =>
                 {
-                    var exists = await _unitOfWork.ActorRepository.ExistsByNameAsync(name, cancellationToken);
+                    var exists = await _unitOfWork.ActorRepository.ExistsByNameAsync(updateActorDto.Id, updateActorDto.Name, cancellationToken);
                     return !exists;
                 })
-                .WithMessage("{PropertyName} must be unique.");
+                .WithMessage("Name must be unique.");
 
             RuleFor(updateActorDto => updateActorDto.BirthYear)
                 .GreaterThanOrEqualTo(1800)

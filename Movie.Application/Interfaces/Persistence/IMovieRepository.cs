@@ -6,6 +6,8 @@ namespace Movie.Application.Interfaces.Persistence
     {
         Task<bool> ExistsByTitleAsync(string title, CancellationToken cancellationToken);
 
+        Task<bool> ExistsByTitleAsync(int id, string title, CancellationToken cancellationToken);
+
         Task<PaginationResponseDto<Movie.Domain.Entities.Movie>> ReadAllDetailAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<PaginationResponseDto<Movie.Domain.Entities.Movie>> ReadByActorNameAndGenreNameDetailAsync(string actorName, string genreName, int pageIndex, int pageSize, CancellationToken cancellationToken);

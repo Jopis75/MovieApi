@@ -21,13 +21,13 @@ namespace Movie.Application.Validators.Movies
                 .NotEmpty()
                 .WithMessage("{PropertyName} is required.");
 
-            RuleFor(updateMovieWithMoviesDetailsDto => updateMovieWithMoviesDetailsDto.Title)
-                .MustAsync(async (title, cancellationToken) =>
+            RuleFor(updateMovieWithMoviesDetailsDto => updateMovieWithMoviesDetailsDto)
+                .MustAsync(async (updateMovieWithMoviesDetailsDto, cancellationToken) =>
                 {
-                    var exists = await _unitOfWork.MovieRepository.ExistsByTitleAsync(title, cancellationToken);
+                    var exists = await _unitOfWork.MovieRepository.ExistsByTitleAsync(updateMovieWithMoviesDetailsDto.Id, updateMovieWithMoviesDetailsDto.Title, cancellationToken);
                     return !exists;
                 })
-                .WithMessage("{PropertyName} must be unique.");
+                .WithMessage("Title must be unique.");
 
             // Den äldsta kända bevarade filmen är Roundhay Garden Scene, som spelades in 1888
             // av den franske uppfinnaren Louis Le Prince.

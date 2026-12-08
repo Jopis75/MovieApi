@@ -21,13 +21,13 @@ namespace Movie.Application.Validators.Genres
                 .NotEmpty()
                 .WithMessage("{PropertyName} is required.");
 
-            RuleFor(updateGenreDto => updateGenreDto.Name)
-                .MustAsync(async (name, cancellationToken) =>
+            RuleFor(updateGenreDto => updateGenreDto)
+                .MustAsync(async (updateGenreDto, cancellationToken) =>
                 {
-                    var exists = await _unitOfWork.GenreRepository.ExistsByNameAsync(name, cancellationToken);
+                    var exists = await _unitOfWork.GenreRepository.ExistsByNameAsync(updateGenreDto.Id, updateGenreDto.Name, cancellationToken);
                     return !exists;
                 })
-                .WithMessage("{PropertyName} must be unique.");
+                .WithMessage("Name must be unique.");
         }
     }
 }
