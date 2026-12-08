@@ -13,3 +13,5 @@
 - Null Object Pattern.
 - AutoMapper.
 - FluentValidation.
+- xUnit.
+- Moq.
