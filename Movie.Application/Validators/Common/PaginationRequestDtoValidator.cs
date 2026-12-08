@@ -3,9 +3,9 @@ using Movie.Application.Dtos.Common;
 
 namespace Movie.Application.Validators.Common
 {
-    public class PaginatedRequestDtoValidator : AbstractValidator<PaginatedRequestDto>
+    public class PaginationRequestDtoValidator : AbstractValidator<PaginationRequestDto>
     {
-        public PaginatedRequestDtoValidator()
+        public PaginationRequestDtoValidator()
         {
             RuleFor(paginatedRequestDto => paginatedRequestDto.PageIndex)
                 .GreaterThanOrEqualTo(0)

@@ -56,7 +56,7 @@ namespace Movie.Application.Extensions
             serviceCollection.AddScoped<IValidator<UpdateActorDto>, UpdateActorDtoValidator>();
 
             // Common.
-            serviceCollection.AddScoped<IValidator<PaginatedRequestDto>, PaginatedRequestDtoValidator>();
+            serviceCollection.AddScoped<IValidator<PaginationRequestDto>, PaginationRequestDtoValidator>();
 
             // Genre.
             serviceCollection.AddScoped<IValidator<CreateGenreDto>, CreateGenreDtoValidator>();

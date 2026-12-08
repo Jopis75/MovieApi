@@ -12,7 +12,7 @@ public class ActorsController(
     IValidator<CreateActorDto> createActorDtoValidator,
     IValidator<CreateActorWithMovieDto> createActorWithMovieDtoValidator,
     IValidator<UpdateActorDto> updateActorDtoValidator,
-    IValidator<PaginatedRequestDto> paginatedRequestDtoValidator) : ControllerBase
+    IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
 {
     [HttpPost]
     [Route("CreateAsync")]
@@ -127,25 +127,25 @@ public class ActorsController(
     [ProducesResponseType(typeof(PaginationResponseDto<ActorDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<PaginationResponseDto<ActorDto>>> ReadAllAsync([FromQuery] PaginatedRequestDto paginatedRequestDto)
+    public async Task<ActionResult<PaginationResponseDto<ActorDto>>> ReadAllAsync([FromQuery] PaginationRequestDto paginationRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
         try
         {
-            if (paginatedRequestDto == null)
+            if (paginationRequestDto == null)
             {
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
-            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
+            var validationResult = await paginationRequestDtoValidator.ValidateAsync(paginationRequestDto);
 
             if (!validationResult.IsValid)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
-            var paginatedResultDto = await actorService.ReadAllAsync(paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+            var paginatedResultDto = await actorService.ReadAllAsync(paginationRequestDto.PageIndex, paginationRequestDto.PageSize, cancellationToken);
 
             return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
@@ -192,7 +192,7 @@ public class ActorsController(
     [ProducesResponseType(typeof(PaginationResponseDto<ActorDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<PaginationResponseDto<ActorDto>>> ReadByMovieIdAsync(int movieId, [FromQuery] PaginatedRequestDto paginatedRequestDto)
+    public async Task<ActionResult<PaginationResponseDto<ActorDto>>> ReadByMovieIdAsync(int movieId, [FromQuery] PaginationRequestDto paginationRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
@@ -203,19 +203,19 @@ public class ActorsController(
                 return StatusCode(StatusCodes.Status400BadRequest, "MovieId must be greater than 0.");
             }
 
-            if (paginatedRequestDto == null)
+            if (paginationRequestDto == null)
             {
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
-            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
+            var validationResult = await paginationRequestDtoValidator.ValidateAsync(paginationRequestDto);
 
             if (!validationResult.IsValid)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
-            var paginatedResultDto = await actorService.ReadByMovieIdAsync(movieId, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+            var paginatedResultDto = await actorService.ReadByMovieIdAsync(movieId, paginationRequestDto.PageIndex, paginationRequestDto.PageSize, cancellationToken);
 
             return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
