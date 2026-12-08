@@ -11,8 +11,8 @@ using Movie.Infrastructure.Persistence.DbContexts;
 namespace Movie.Infrastructure.Migrations;
 
 [DbContext(typeof(MovieDbContext))]
-[Migration("20261208133355_InitialCreate")]
-partial class _20261208133355_InitialCreate
+[Migration("20261208143046_InitialCreate")]
+partial class _20261208143046_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

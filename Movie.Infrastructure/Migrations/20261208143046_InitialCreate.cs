@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Movie.Infrastructure.Migrations;
 
 /// <inheritdoc />
-public partial class _20261208133355_InitialCreate : Migration
+public partial class _20261208143046_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
