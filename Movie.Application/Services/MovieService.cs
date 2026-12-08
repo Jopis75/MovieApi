@@ -10,28 +10,6 @@ namespace Movie.Application.Services
 {
     public class MovieService(IUnitOfWork unitOfWork, IMapper mapper) : IMovieService
     {
-        //public async Task<MovieDto> CreateAsync(CreateMovieDto createMovieDto, CancellationToken cancellationToken)
-        //{
-        //    try
-        //    {
-        //        await unitOfWork.BeginTransactionAsync(cancellationToken);
-
-        //        throw new NotImplementedException();
-        //    }
-        //    catch (OperationCanceledException)
-        //    {
-        //        // ToDo: Add specific logging.
-        //        await unitOfWork.RollbackTransactionAsync(cancellationToken);
-        //        throw;
-        //    }
-        //    catch (Exception)
-        //    {
-        //        // ToDo: Add specific logging.
-        //        await unitOfWork.RollbackTransactionAsync(cancellationToken);
-        //        throw;
-        //    }
-        //}
-
         public async Task<MovieDto> CreateWithMovieDetailsAsync(CreateMovieWithMovieDetailsDto createMovieWithMovieDetailsDto, CancellationToken cancellationToken)
         {
             try
@@ -176,14 +154,12 @@ namespace Movie.Application.Services
         {
             try
             {
-                pageSize = Math.Max(pageSize, 100);
+                pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResult = await unitOfWork.MovieRepository.ReadAllDetailAsync(pageIndex, pageSize, cancellationToken);
-                var movieDetailDtos = paginatedResult.Items.Select(mapper.Map<MovieDetailDto>);
+                var paginatedResultDto = await unitOfWork.MovieRepository.ReadAllDetailAsync(pageIndex, pageSize, cancellationToken);
+                var movieDetailDtos = paginatedResultDto.Items.Select(mapper.Map<MovieDetailDto>);
 
-                var paginatedResultDto = new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResult.PageIndex, paginatedResult.PageSize, paginatedResult.TotalCount);
-
-                return paginatedResultDto;
+                return new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
             }
             catch (OperationCanceledException)
             {
@@ -201,12 +177,12 @@ namespace Movie.Application.Services
         {
             try
             {
-                var paginatedResult = await unitOfWork.MovieRepository.ReadByActorNameAndGenreNameDetailAsync(actorName, genreName, pageIndex, pageSize, cancellationToken);
-                var movieDetailDtos = paginatedResult.Items.Select(mapper.Map<MovieDetailDto>);
+                pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResultDto = new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResult.PageIndex, paginatedResult.PageSize, paginatedResult.TotalCount);
+                var paginatedResultDto = await unitOfWork.MovieRepository.ReadByActorNameAndGenreNameDetailAsync(actorName, genreName, pageIndex, pageSize, cancellationToken);
+                var movieDetailDtos = paginatedResultDto.Items.Select(mapper.Map<MovieDetailDto>);
 
-                return paginatedResultDto;
+                return new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
             }
             catch (OperationCanceledException)
             {
@@ -224,12 +200,12 @@ namespace Movie.Application.Services
         {
             try
             {
-                var paginatedResult = await unitOfWork.MovieRepository.ReadByActorNameDetailAsync(actorName, pageIndex, pageSize, cancellationToken);
-                var movieDetailDtos = paginatedResult.Items.Select(mapper.Map<MovieDetailDto>);
+                pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResultDto = new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResult.PageIndex, paginatedResult.PageSize, paginatedResult.TotalCount);
+                var paginatedResultDto = await unitOfWork.MovieRepository.ReadByActorNameDetailAsync(actorName, pageIndex, pageSize, cancellationToken);
+                var movieDetailDtos = paginatedResultDto.Items.Select(mapper.Map<MovieDetailDto>);
 
-                return paginatedResultDto;
+                return new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
             }
             catch (OperationCanceledException)
             {
@@ -247,12 +223,12 @@ namespace Movie.Application.Services
         {
             try
             {
-                var paginatedResult = await unitOfWork.MovieRepository.ReadByGenreNameDetailAsync(genreName, pageIndex, pageSize, cancellationToken);
-                var movieDetailDtos = paginatedResult.Items.Select(mapper.Map<MovieDetailDto>);
+                pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResultDto = new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResult.PageIndex, paginatedResult.PageSize, paginatedResult.TotalCount);
+                var paginatedResultDto = await unitOfWork.MovieRepository.ReadByGenreNameDetailAsync(genreName, pageIndex, pageSize, cancellationToken);
+                var movieDetailDtos = paginatedResultDto.Items.Select(mapper.Map<MovieDetailDto>);
 
-                return paginatedResultDto;
+                return new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
             }
             catch (OperationCanceledException)
             {
@@ -310,12 +286,12 @@ namespace Movie.Application.Services
         {
             try
             {
-                var paginatedResult = await unitOfWork.MovieRepository.ReadByReviewerNameDetailAsync(reviewerName, pageIndex, pageSize, cancellationToken);
-                var movieDetailDtos = paginatedResult.Items.Select(mapper.Map<MovieDetailDto>);
+                pageSize = Math.Min(pageSize, 100);
 
-                var paginatedResultDto = new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResult.PageIndex, paginatedResult.PageSize, paginatedResult.TotalCount);
+                var paginatedResultDto = await unitOfWork.MovieRepository.ReadByReviewerNameDetailAsync(reviewerName, pageIndex, pageSize, cancellationToken);
+                var movieDetailDtos = paginatedResultDto.Items.Select(mapper.Map<MovieDetailDto>);
 
-                return paginatedResultDto;
+                return new PaginatedResultDto<MovieDetailDto>(movieDetailDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
             }
             catch (OperationCanceledException)
             {

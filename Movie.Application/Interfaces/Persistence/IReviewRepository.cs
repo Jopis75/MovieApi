@@ -1,4 +1,5 @@
-﻿using Movie.Domain.Entities;
+﻿using Movie.Application.Dtos.Common;
+using Movie.Domain.Entities;
 
 namespace Movie.Application.Interfaces.Persistence
 {
@@ -6,8 +7,8 @@ namespace Movie.Application.Interfaces.Persistence
     {
         Task<int> CountByMovieIdAsync(int movieId, CancellationToken cancellationToken);
 
-        Task<IEnumerable<Review>> ReadByMovieIdAsync(int movieId, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<Review>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
-        Task<IEnumerable<Review>> ReadByReviewerNameAsync(string reviewName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<Review>> ReadByReviewerNameAsync(string reviewName, int pageIndex, int pageSize, CancellationToken cancellationToken);
     }
 }

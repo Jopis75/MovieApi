@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Application.Dtos.Actors;
+using Movie.Application.Dtos.Common;
 using Movie.Application.Services.Interfaces;
 
 [Route("api/[controller]")]
@@ -10,7 +11,8 @@ public class ActorsController(
     IMovieService movieService,
     IValidator<CreateActorDto> createActorDtoValidator,
     IValidator<CreateActorWithMovieDto> createActorWithMovieDtoValidator,
-    IValidator<UpdateActorDto> updateActorDtoValidator) : ControllerBase
+    IValidator<UpdateActorDto> updateActorDtoValidator,
+    IValidator<PaginatedRequestDto> paginatedRequestDtoValidator) : ControllerBase
 {
     [HttpPost]
     [Route("CreateAsync")]
@@ -122,17 +124,30 @@ public class ActorsController(
 
     [HttpGet]
     [Route("ReadAllAsync")]
-    [ProducesResponseType(typeof(IEnumerable<ActorWithMoviesDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PaginatedResultDto<ActorDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<IEnumerable<ActorWithMoviesDto>>> ReadAllAsync()
+    public async Task<ActionResult<PaginatedResultDto<ActorDto>>> ReadAllAsync([FromQuery] PaginatedRequestDto paginatedRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
         try
         {
-            var actorDtos = await actorService.ReadAllAsync(cancellationToken);
+            if (paginatedRequestDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-            return StatusCode(StatusCodes.Status200OK, actorDtos);
+            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
+
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var paginatedResultDto = await actorService.ReadAllAsync(paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
         catch (Exception ex)
         {
@@ -142,10 +157,10 @@ public class ActorsController(
 
     [HttpGet]
     [Route("ReadByIdAsync")]
-    [ProducesResponseType(typeof(ActorWithMoviesDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ActorDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<ActorWithMoviesDto>> ReadByIdAsync(int id)
+    public async Task<ActionResult<ActorDto>> ReadByIdAsync(int id)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
@@ -164,6 +179,44 @@ public class ActorsController(
             }
 
             return StatusCode(StatusCodes.Status200OK, actorDto);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
+    [HttpGet]
+    [Route("ReadByMovieIdAsync")]
+    [ProducesResponseType(typeof(PaginatedResultDto<ActorDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<PaginatedResultDto<ActorDto>>> ReadByMovieIdAsync(int movieId, [FromQuery] PaginatedRequestDto paginatedRequestDto)
+    {
+        var cancellationToken = new CancellationTokenSource().Token;
+
+        try
+        {
+            if (movieId <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "MovieId must be greater than 0.");
+            }
+
+            if (paginatedRequestDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
+
+            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
+
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var paginatedResultDto = await actorService.ReadByMovieIdAsync(movieId, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
         catch (Exception ex)
         {

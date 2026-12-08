@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
 using Movie.Application.Dtos.Actors;
+using Movie.Application.Dtos.Common;
+using Movie.Application.Dtos.Movies;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Application.Services.Interfaces;
 using Movie.Domain.Entities;
@@ -140,6 +142,29 @@ namespace Movie.Application.Services
             }
         }
 
+        public async Task<PaginatedResultDto<ActorDto>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            try
+            {
+                pageSize = Math.Min(pageSize, 100);
+
+                var paginatedResultDto = await unitOfWork.ActorRepository.ReadAllAsync(pageIndex, pageSize, cancellationToken);
+                var actorDtos = paginatedResultDto.Items.Select(mapper.Map<ActorDto>);
+
+                return new PaginatedResultDto<ActorDto>(actorDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+        }
+
         public async Task<ActorDto> ReadByIdAsync(int id, CancellationToken cancellationToken)
         {
             try
@@ -147,6 +172,29 @@ namespace Movie.Application.Services
                 var actor = await unitOfWork.ActorRepository.ReadByIdAsync(id, cancellationToken);
 
                 return mapper.Map<ActorDto>(actor);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+        }
+
+        public async Task<PaginatedResultDto<ActorDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            try
+            {
+                pageSize = Math.Min(pageSize, 100);
+
+                var paginatedResultDto = await unitOfWork.ActorRepository.ReadByMovieIdAsync(movieId, pageIndex, pageSize, cancellationToken);
+                var actorDtos = paginatedResultDto.Items.Select(mapper.Map<ActorDto>);
+
+                return new PaginatedResultDto<ActorDto>(actorDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
             }
             catch (OperationCanceledException)
             {

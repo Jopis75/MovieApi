@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Reviews;
 using Movie.Application.Services.Interfaces;
 
@@ -11,7 +12,8 @@ namespace MovieApi.Controllers
         IReviewService reviewService,
         IMovieService movieService,
         IValidator<CreateReviewDto> createReviewDtoValidator,
-        IValidator<UpdateReviewDto> updateReviewDtoValidator) : ControllerBase
+        IValidator<UpdateReviewDto> updateReviewDtoValidator,
+        IValidator<PaginatedRequestDto> paginatedRequestDtoValidator) : ControllerBase
     {
         [HttpPost]
         [Route("CreateAsync")]
@@ -140,10 +142,49 @@ namespace MovieApi.Controllers
         }
 
         [HttpGet]
-        [Route("ReadByReviewerNameAsync")]
-        [ProducesResponseType(typeof(IEnumerable<ReviewDto>), StatusCodes.Status200OK)]
+        [Route("ReadByMovieIdAsync")]
+        [ProducesResponseType(typeof(PaginatedResultDto<ReviewDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<ReviewDto>>> ReadByReviewerNameAsync(string reviewerName)
+        public async Task<ActionResult<PaginatedResultDto<ReviewDto>>> ReadByMovieIdAsync(int movieId, [FromQuery] PaginatedRequestDto paginatedRequestDto)
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
+
+            try
+            {
+                if (movieId <= 0)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, "MovieId must be greater than 0.");
+                }
+
+                if (paginatedRequestDto == null)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest);
+                }
+
+                var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
+
+                if (!validationResult.IsValid)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+                }
+
+                var paginatedResultDto = await reviewService.ReadByMovieIdAsync(movieId, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+                return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("ReadByReviewerNameAsync")]
+        [ProducesResponseType(typeof(PaginatedResultDto<ReviewDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<PaginatedResultDto<ReviewDto>>> ReadByReviewerNameAsync(string reviewerName, [FromQuery] PaginatedRequestDto paginatedRequestDto)
         {
             var cancellationToken = new CancellationTokenSource().Token;
 
@@ -154,9 +195,21 @@ namespace MovieApi.Controllers
                     return StatusCode(StatusCodes.Status400BadRequest, "ReviewerName is required.");
                 }
 
-                var reviewDtos = await reviewService.ReadByReviewerNameAsync(reviewerName, cancellationToken);
+                if (paginatedRequestDto == null)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest);
+                }
 
-                return StatusCode(StatusCodes.Status200OK, reviewDtos);
+                var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
+
+                if (!validationResult.IsValid)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+                }
+
+                var paginatedResultDto = await reviewService.ReadByReviewerNameAsync(reviewerName, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+                return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
             }
             catch (Exception ex)
             {

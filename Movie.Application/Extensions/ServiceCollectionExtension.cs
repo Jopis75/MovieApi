@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Movie.Application.Dtos.Actors;
+using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Genres;
 using Movie.Application.Dtos.MovieDetails;
 using Movie.Application.Dtos.Movies;
@@ -9,6 +10,7 @@ using Movie.Application.Profiles;
 using Movie.Application.Services;
 using Movie.Application.Services.Interfaces;
 using Movie.Application.Validators.Actors;
+using Movie.Application.Validators.Common;
 using Movie.Application.Validators.Genres;
 using Movie.Application.Validators.MovieDetails;
 using Movie.Application.Validators.Movies;
@@ -52,6 +54,9 @@ namespace Movie.Application.Extensions
             serviceCollection.AddScoped<IValidator<CreateActorWithMovieDto>, CreateActorWithMovieDtoValidator>();
             serviceCollection.AddScoped<IValidator<ActorDto>, ActorDtoValidator>();
             serviceCollection.AddScoped<IValidator<UpdateActorDto>, UpdateActorDtoValidator>();
+
+            // Common.
+            serviceCollection.AddScoped<IValidator<PaginatedRequestDto>, PaginatedRequestDtoValidator>();
 
             // Genre.
             serviceCollection.AddScoped<IValidator<CreateGenreDto>, CreateGenreDtoValidator>();

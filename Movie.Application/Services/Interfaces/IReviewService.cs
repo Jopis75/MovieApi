@@ -1,4 +1,5 @@
-﻿using Movie.Application.Dtos.Reviews;
+﻿using Movie.Application.Dtos.Common;
+using Movie.Application.Dtos.Reviews;
 
 namespace Movie.Application.Services.Interfaces
 {
@@ -14,7 +15,9 @@ namespace Movie.Application.Services.Interfaces
 
         Task<ReviewDto> ReadByIdAsync(int id, CancellationToken cancellationToken);
 
-        Task<IEnumerable<ReviewDto>> ReadByReviewerNameAsync(string reviewerName, CancellationToken cancellationToken);
+        Task<PaginatedResultDto<ReviewDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
+
+        Task<PaginatedResultDto<ReviewDto>> ReadByReviewerNameAsync(string reviewerName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<ReviewDto> UpdateAsync(UpdateReviewDto updateReviewDto, CancellationToken cancellationToken);
     }

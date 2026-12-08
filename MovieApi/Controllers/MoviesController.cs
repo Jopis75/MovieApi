@@ -12,7 +12,8 @@ public class MoviesController(
     IValidator<CreateMovieWithMovieDetailsDto> createMovieWithMovieDetailsDtoValidator,
     IValidator<CreateMovieWithMovieDetailsAndGenresDto> createMovieWithMovieDetailsAndGenresDtoValidator,
     IValidator<UpdateMovieGenresDto> updateMovieGenresDtoValidator,
-    IValidator<UpdateMovieWithMovieDetailsDto> updateMovieWithMovieDetailsDtoValidator) : ControllerBase
+    IValidator<UpdateMovieWithMovieDetailsDto> updateMovieWithMovieDetailsDtoValidator,
+    IValidator<PaginatedRequestDto> paginatedRequestDtoValidator) : ControllerBase
 {
     [HttpPost]
     [Route("CreateWithMovieDetailsAndGenresAsync")]
@@ -137,18 +138,29 @@ public class MoviesController(
     [HttpGet]
     [Route("ReadAllDetailAsync")]
     [ProducesResponseType(typeof(PaginatedResultDto<MovieDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadAllDetailAsync([FromQuery] int pageIndex = 0, [FromQuery] int pageSize = 10)
+    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadAllDetailAsync([FromQuery] PaginatedRequestDto paginatedRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
         try
         {
-            ValidatePaginationParameters(pageIndex, pageSize);
+            if (paginatedRequestDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-            var paginatedResult = await movieService.ReadAllDetailAsync(pageIndex, pageSize, cancellationToken);
+            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
 
-            return StatusCode(StatusCodes.Status200OK, paginatedResult);
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var paginatedResultDto = await movieService.ReadAllDetailAsync(paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
         catch (Exception ex)
         {
@@ -157,10 +169,11 @@ public class MoviesController(
     }
 
     [HttpGet]
-    [Route("ReadByActorNameAndGenreNameAsync")]
+    [Route("ReadByActorNameAndGenreNameDetailAsync")]
     [ProducesResponseType(typeof(PaginatedResultDto<MovieDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadByActorNameAndGenreNameAsync(string actorName, string genreName, int pageIndex = 0, int pageSize = 10)
+    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadByActorNameAndGenreNameDetailAsync(string actorName, string genreName, [FromQuery] PaginatedRequestDto paginatedRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
@@ -176,11 +189,21 @@ public class MoviesController(
                 return StatusCode(StatusCodes.Status400BadRequest, "GenreName is required.");
             }
 
-            ValidatePaginationParameters(pageIndex, pageSize);
+            if (paginatedRequestDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-            var paginatedResult = await movieService.ReadByActorNameAndGenreNameDetailAsync(actorName, genreName, pageIndex, pageSize, cancellationToken);
+            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
 
-            return StatusCode(StatusCodes.Status200OK, paginatedResult);
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var paginatedResultDto = await movieService.ReadByActorNameAndGenreNameDetailAsync(actorName, genreName, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
         catch (Exception ex)
         {
@@ -189,10 +212,11 @@ public class MoviesController(
     }
 
     [HttpGet]
-    [Route("ReadByActorNameAsync")]
+    [Route("ReadByActorNameDetailAsync")]
     [ProducesResponseType(typeof(PaginatedResultDto<MovieDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadByActorNameAsync(string actorName, int pageIndex = 0, int pageSize = 10)
+    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadByActorNameDetailAsync(string actorName, [FromQuery] PaginatedRequestDto paginatedRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
@@ -203,11 +227,21 @@ public class MoviesController(
                 return StatusCode(StatusCodes.Status400BadRequest, "ActorName is required.");
             }
 
-            ValidatePaginationParameters(pageIndex, pageSize);
+            if (paginatedRequestDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-            var paginatedResult = await movieService.ReadByActorNameDetailAsync(actorName, pageIndex, pageSize, cancellationToken);
+            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
 
-            return StatusCode(StatusCodes.Status200OK, paginatedResult);
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var paginatedResultDto = await movieService.ReadByActorNameDetailAsync(actorName, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
         catch (Exception ex)
         {
@@ -216,10 +250,11 @@ public class MoviesController(
     }
 
     [HttpGet]
-    [Route("ReadByGenreNameAsync")]
+    [Route("ReadByGenreNameDetailAsync")]
     [ProducesResponseType(typeof(PaginatedResultDto<MovieDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadByGenreNameAsync(string genreName, int pageIndex = 0, int pageSize = 10)
+    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadByGenreNameDetailAsync(string genreName, [FromQuery] PaginatedRequestDto paginatedRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
@@ -230,11 +265,21 @@ public class MoviesController(
                 return StatusCode(StatusCodes.Status400BadRequest, "GenreName is required.");
             }
 
-            ValidatePaginationParameters(pageIndex, pageSize);
+            if (paginatedRequestDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-            var paginatedResult = await movieService.ReadByGenreNameDetailAsync(genreName, pageIndex, pageSize, cancellationToken);
+            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
 
-            return StatusCode(StatusCodes.Status200OK, paginatedResult);
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var paginatedResultDto = await movieService.ReadByGenreNameDetailAsync(genreName, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
         catch (Exception ex)
         {
@@ -305,10 +350,11 @@ public class MoviesController(
     }
 
     [HttpGet]
-    [Route("ReadByReviewerNameAsync")]
+    [Route("ReadByReviewerNameDetailAsync")]
     [ProducesResponseType(typeof(PaginatedResultDto<MovieDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadByReviewerNameAsync(string reviewerName, int pageIndex = 0, int pageSize = 10)
+    public async Task<ActionResult<PaginatedResultDto<MovieDetailDto>>> ReadByReviewerNameDetailAsync(string reviewerName, [FromQuery] PaginatedRequestDto paginatedRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
@@ -319,11 +365,21 @@ public class MoviesController(
                 return StatusCode(StatusCodes.Status400BadRequest, "ReviewerName is required.");
             }
 
-            ValidatePaginationParameters(pageIndex, pageSize);
+            if (paginatedRequestDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
 
-            var paginatedResult = await movieService.ReadByReviewerNameDetailAsync(reviewerName, pageIndex, pageSize, cancellationToken);
+            var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
 
-            return StatusCode(StatusCodes.Status200OK, paginatedResult);
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var paginatedResultDto = await movieService.ReadByReviewerNameDetailAsync(reviewerName, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
         }
         catch (Exception ex)
         {
@@ -420,24 +476,6 @@ public class MoviesController(
         catch (Exception ex)
         {
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        }
-    }
-
-    private void ValidatePaginationParameters(int pageIndex, int pageSize)
-    {
-        if (pageIndex < 0)
-        {
-            throw new ArgumentException("PageIndex must be greater than or equal to 0.");
-        }
-
-        if (pageSize <= 0)
-        {
-            throw new ArgumentException("PageSize must be a greater than 0.");
-        }
-
-        if (pageIndex >= pageSize)
-        {
-            throw new ArgumentException("PageIndex must be less than PageSize.");
         }
     }
 }

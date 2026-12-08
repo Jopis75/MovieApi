@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Genres;
 using Movie.Application.Services.Interfaces;
 
@@ -12,7 +13,8 @@ namespace MovieApi.Controllers
         IMovieService movieService,
         IValidator<CreateGenreDto> createGenreDtoValidator,
         IValidator<CreateGenreWithMovieDto> createGenreWithMovieDtoValidator,
-        IValidator<UpdateGenreDto> updateGenreDtoValidator) : ControllerBase
+        IValidator<UpdateGenreDto> updateGenreDtoValidator,
+        IValidator<PaginatedRequestDto> paginatedRequestDtoValidator) : ControllerBase
     {
         [HttpPost]
         [Route("CreateAsync")]
@@ -124,17 +126,30 @@ namespace MovieApi.Controllers
 
         [HttpGet]
         [Route("ReadAllAsync")]
-        [ProducesResponseType(typeof(IEnumerable<GenreDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(PaginatedResultDto<GenreDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<ActionResult<IEnumerable<GenreDto>>> ReadAllAsync()
+        public async Task<ActionResult<PaginatedResultDto<GenreDto>>> ReadAllAsync([FromQuery] PaginatedRequestDto paginatedRequestDto)
         {
             var cancellationToken = new CancellationTokenSource().Token;
 
             try
             {
-                var genreDtos = await genreService.ReadAllAsync(cancellationToken);
+                if (paginatedRequestDto == null)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest);
+                }
 
-                return StatusCode(StatusCodes.Status200OK, genreDtos);
+                var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
+
+                if (!validationResult.IsValid)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+                }
+
+                var paginatedResultDto = await genreService.ReadAllAsync(paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+                return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
             }
             catch (Exception ex)
             {
@@ -166,6 +181,44 @@ namespace MovieApi.Controllers
                 }
 
                 return StatusCode(StatusCodes.Status200OK, genreDto);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("ReadByMovieIdAsync")]
+        [ProducesResponseType(typeof(PaginatedResultDto<GenreDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<PaginatedResultDto<GenreDto>>> ReadByMovieIdAsync(int movieId, [FromQuery] PaginatedRequestDto paginatedRequestDto)
+        {
+            var cancellationToken = new CancellationTokenSource().Token;
+
+            try
+            {
+                if (movieId <= 0)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, "MovieId must be greater than 0.");
+                }
+
+                if (paginatedRequestDto == null)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest);
+                }
+
+                var validationResult = await paginatedRequestDtoValidator.ValidateAsync(paginatedRequestDto);
+
+                if (!validationResult.IsValid)
+                {
+                    return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+                }
+
+                var paginatedResultDto = await genreService.ReadByMovieIdAsync(movieId, paginatedRequestDto.PageIndex, paginatedRequestDto.PageSize, cancellationToken);
+
+                return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
             }
             catch (Exception ex)
             {

@@ -1,4 +1,6 @@
 ﻿using AutoMapper;
+using Movie.Application.Dtos.Actors;
+using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Genres;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Application.Services.Interfaces;
@@ -140,6 +142,29 @@ namespace Movie.Application.Services
             }
         }
 
+        public async Task<PaginatedResultDto<GenreDto>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            try
+            {
+                pageSize = Math.Min(pageSize, 100);
+
+                var paginatedResultDto = await unitOfWork.GenreRepository.ReadAllAsync(pageIndex, pageSize, cancellationToken);
+                var genreDtos = paginatedResultDto.Items.Select(mapper.Map<GenreDto>);
+
+                return new PaginatedResultDto<GenreDto>(genreDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+        }
+
         public async Task<GenreDto> ReadByIdAsync(int id, CancellationToken cancellationToken)
         {
             try
@@ -147,6 +172,29 @@ namespace Movie.Application.Services
                 var genre = await unitOfWork.GenreRepository.ReadByIdAsync(id, cancellationToken);
 
                 return mapper.Map<GenreDto>(genre);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+        }
+
+        public async Task<PaginatedResultDto<GenreDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            try
+            {
+                pageSize = Math.Min(pageSize, 100);
+
+                var paginatedResultDto = await unitOfWork.GenreRepository.ReadByMovieIdAsync(movieId, pageIndex, pageSize, cancellationToken);
+                var genreDtos = paginatedResultDto.Items.Select(mapper.Map<GenreDto>);
+
+                return new PaginatedResultDto<GenreDto>(genreDtos, paginatedResultDto.PageIndex, paginatedResultDto.PageSize, paginatedResultDto.TotalCount);
             }
             catch (OperationCanceledException)
             {
@@ -185,6 +233,16 @@ namespace Movie.Application.Services
                 await unitOfWork.RollbackTransactionAsync(cancellationToken);
                 throw;
             }
+        }
+
+        Task<PaginatedResultDto<GenreDto>> IGenreService.ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
+        }
+
+        Task<PaginatedResultDto<GenreDto>> IGenreService.ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            throw new NotImplementedException();
         }
     }
 }

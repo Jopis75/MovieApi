@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Movie.Application.Dtos.Common;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Domain.Entities;
 using Movie.Infrastructure.Persistence.DbContexts;
@@ -18,27 +19,31 @@ namespace Movie.Infrastructure.Persistence.Repositories
             return count;
         }
 
-        public async Task<IEnumerable<Review>> ReadByMovieIdAsync(int movieId, CancellationToken cancellationToken)
+        public async Task<PaginatedResultDto<Review>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
-            var reviews = await movieDbContext
+            var reviews = movieDbContext
                 .Set<Review>()
                 .AsNoTracking()
                 .Include(review => review.Movie)
-                .Where(review => review.MovieId == movieId)
-                .ToListAsync(cancellationToken);
+                .Where(review => review.MovieId == movieId);
 
-            return reviews;
+            var totalCount = await reviews.CountAsync(cancellationToken);
+            var paginatedReviews = await reviews.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+            return new PaginatedResultDto<Review>(paginatedReviews, pageIndex, pageSize, totalCount);
         }
 
-        public async Task<IEnumerable<Review>> ReadByReviewerNameAsync(string reviewName, CancellationToken cancellationToken)
+        public async Task<PaginatedResultDto<Review>> ReadByReviewerNameAsync(string reviewName, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
-            var reviews = await movieDbContext
+            var reviews = movieDbContext
                 .Set<Review>()
                 .AsNoTracking()
-                .Where(review => EF.Functions.Like(review.ReviewerName, $"{reviewName}"))
-                .ToListAsync(cancellationToken);
+                .Where(review => EF.Functions.Like(review.ReviewerName, $"{reviewName}"));
 
-            return reviews;
+            var totalCount = await reviews.CountAsync(cancellationToken);
+            var paginatedReviews = await reviews.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+            return new PaginatedResultDto<Review>(paginatedReviews, pageIndex, pageSize, totalCount);
         }
     }
 }

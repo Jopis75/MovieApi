@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Movie.Application.Dtos.Common;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Domain.Entities;
 using Movie.Infrastructure.Persistence.DbContexts;
@@ -15,6 +16,32 @@ namespace Movie.Infrastructure.Persistence.Repositories
                 .AnyAsync(genre => EF.Functions.Like(genre.Name, $"{name}"), cancellationToken);
 
             return exists;
+        }
+
+        public async Task<PaginatedResultDto<Genre>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            var genres = movieDbContext
+                .Set<Genre>()
+                .AsNoTracking();
+
+            var totalCount = await genres.CountAsync(cancellationToken);
+            var paginatedGenres = await genres.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+            return new PaginatedResultDto<Genre>(paginatedGenres, pageIndex, pageSize, totalCount);
+        }
+
+        public async Task<PaginatedResultDto<Genre>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            var genres = movieDbContext
+                .Set<Genre>()
+                .AsNoTracking()
+                .Include(genre => genre.MovieGenres)
+                .Where(genre => genre.MovieGenres.Any(movieGenre => movieGenre.MovieId == movieId));
+
+            var totalCount = await genres.CountAsync(cancellationToken);
+            var paginatedGenres = await genres.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+            return new PaginatedResultDto<Genre>(paginatedGenres, pageIndex, pageSize, totalCount);
         }
     }
 }
