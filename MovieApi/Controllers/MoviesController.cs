@@ -14,6 +14,7 @@ public class MoviesController(
     IValidator<UpdateMovieGenresDto> updateMovieGenresDtoValidator,
     IValidator<UpdateMovieWithMovieDetailsDto> updateMovieWithMovieDetailsDtoValidator,
     IValidator<UpdateMovieYearDto> updateMovieYearDtoValidator,
+    IValidator<UpdateMovieDurationDto> updateMovieDurationDtoValidator,
     IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
 {
     [HttpPost]
@@ -390,6 +391,47 @@ public class MoviesController(
         }
     }
 
+    [HttpPatch]
+    [Route("UpdateDurationAsync")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateDurationAsync(UpdateMovieDurationDto updateMovieDurationDto)
+    {
+        var cancellationToken = new CancellationTokenSource().Token;
+
+        try
+        {
+            if (updateMovieDurationDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
+
+            var validationResult = await updateMovieDurationDtoValidator.ValidateAsync(updateMovieDurationDto);
+
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var movieExists = await movieService.ExistsAsync(updateMovieDurationDto.Id, cancellationToken);
+
+            if (!movieExists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {updateMovieDurationDto.Id} not found.");
+            }
+
+            await movieService.UpdateDurationAsync(updateMovieDurationDto, cancellationToken);
+
+            return StatusCode(StatusCodes.Status204NoContent);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
     [HttpPut]
     [Route("UpdateGenresAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -504,6 +546,13 @@ public class MoviesController(
             if (!validationResult.IsValid)
             {
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var movieExists = await movieService.ExistsAsync(updateMovieYearDto.Id, cancellationToken);
+
+            if (!movieExists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {updateMovieYearDto.Id} not found.");
             }
 
             await movieService.UpdateYearAsync(updateMovieYearDto, cancellationToken);

@@ -425,6 +425,34 @@ namespace Movie.Application.Services
             }
         }
 
+        public async Task<MovieDto> UpdateDurationAsync(UpdateMovieDurationDto updateMovieDurationDto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await unitOfWork.BeginTransactionAsync(cancellationToken);
+
+                var movie = await unitOfWork.MovieRepository.ReadByIdAsync(updateMovieDurationDto.Id, cancellationToken);
+                movie.Duration = updateMovieDurationDto.Duration;
+                var updatedMovie = await unitOfWork.MovieRepository.UpdateAsync(movie, cancellationToken);
+
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                return mapper.Map<MovieDto>(updatedMovie);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                throw;
+            }
+        }
+
         public async Task<MovieDto> UpdateYearAsync(UpdateMovieYearDto updateMovieYearDto, CancellationToken cancellationToken)
         {
             try
