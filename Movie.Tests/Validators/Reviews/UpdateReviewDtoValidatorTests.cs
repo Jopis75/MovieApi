@@ -1,7 +1,7 @@
 ﻿using Movie.Application.Dtos.Reviews;
 using Movie.Application.Validators.Reviews;
 
-namespace Movie.Tests.Reviews
+namespace Movie.Tests.Validators.Reviews
 {
     public class UpdateReviewDtoValidatorTests
     {

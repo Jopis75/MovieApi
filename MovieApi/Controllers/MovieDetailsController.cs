@@ -9,8 +9,10 @@ using Movie.Application.Services.Interfaces;
 public class MovieDetailsController(
     IMovieDetailsService movieDetailsService,
     IMovieService movieService,
-    IValidator<PaginationRequestDto> paginationRequestDtoValidator,
-    IValidator<UpdateMovieDetailsDto> updateMovieDetailsDtoValidator) : ControllerBase
+    IValidator<UpdateMovieDetailsBudgetDto> updateMovieDetailsBudgetDtoValidator,
+    IValidator<UpdateMovieDetailsDto> updateMovieDetailsDtoValidator,
+    IValidator<UpdateMovieDetailsSynopsisDto> updateMovieDetailsSynopsisDtoValidator,
+    IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
 {
     [HttpDelete]
     [Route("DeleteAsync/{id}")]
@@ -188,6 +190,88 @@ public class MovieDetailsController(
             }
 
             await movieDetailsService.UpdateAsync(updateMovieDetailsDto, cancellationToken);
+
+            return StatusCode(StatusCodes.Status204NoContent);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
+    [HttpPatch]
+    [Route("UpdateBudgetAsync")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateBudgetAsync(UpdateMovieDetailsBudgetDto updateMovieDetailsBudgetDto)
+    {
+        var cancellationToken = new CancellationTokenSource().Token;
+
+        try
+        {
+            if (updateMovieDetailsBudgetDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
+
+            var validationResult = await updateMovieDetailsBudgetDtoValidator.ValidateAsync(updateMovieDetailsBudgetDto);
+
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var exists = await movieDetailsService.ExistsAsync(updateMovieDetailsBudgetDto.Id, cancellationToken);
+
+            if (!exists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {updateMovieDetailsBudgetDto.Id} not found.");
+            }
+
+            await movieDetailsService.UpdateBudgetAsync(updateMovieDetailsBudgetDto, cancellationToken);
+
+            return StatusCode(StatusCodes.Status204NoContent);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
+    [HttpPatch]
+    [Route("UpdateSynopsisAsync")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> UpdateSynopsisAsync(UpdateMovieDetailsSynopsisDto updateMovieDetailsSynopsisDto)
+    {
+        var cancellationToken = new CancellationTokenSource().Token;
+
+        try
+        {
+            if (updateMovieDetailsSynopsisDto == null)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest);
+            }
+
+            var validationResult = await updateMovieDetailsSynopsisDtoValidator.ValidateAsync(updateMovieDetailsSynopsisDto);
+
+            if (!validationResult.IsValid)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
+            }
+
+            var exists = await movieDetailsService.ExistsAsync(updateMovieDetailsSynopsisDto.Id, cancellationToken);
+
+            if (!exists)
+            {
+                return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {updateMovieDetailsSynopsisDto.Id} not found.");
+            }
+
+            await movieDetailsService.UpdateSynopsisAsync(updateMovieDetailsSynopsisDto, cancellationToken);
 
             return StatusCode(StatusCodes.Status204NoContent);
         }

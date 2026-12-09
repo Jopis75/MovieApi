@@ -3,7 +3,7 @@ using Movie.Application.Dtos.Reviews;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Application.Validators.Reviews;
 
-namespace Movie.Tests.Reviews
+namespace Movie.Tests.Validators.Reviews
 {
     public class CreateReviewDtoValidatorTests
     {
@@ -20,7 +20,7 @@ namespace Movie.Tests.Reviews
             };
 
             var movieRepositoryMock = new Mock<IMovieRepository>();
-            movieRepositoryMock.Setup(movieRepository => movieRepository.ReadByIdAsync(createReviewDto.MovieId, CancellationToken.None)).ReturnsAsync(new Movie.Domain.Entities.Movie
+            movieRepositoryMock.Setup(movieRepository => movieRepository.ReadByIdAsync(createReviewDto.MovieId, CancellationToken.None)).ReturnsAsync(new Domain.Entities.Movie
             {
                 Id = createReviewDto.MovieId,
                 Title = "Gladiator",
@@ -58,7 +58,7 @@ namespace Movie.Tests.Reviews
             };
 
             var movieRepositoryMock = new Mock<IMovieRepository>();
-            movieRepositoryMock.Setup(movieRepository => movieRepository.ReadByIdAsync(createReviewDto.MovieId, CancellationToken.None)).ReturnsAsync(new Movie.Domain.Entities.Movie
+            movieRepositoryMock.Setup(movieRepository => movieRepository.ReadByIdAsync(createReviewDto.MovieId, CancellationToken.None)).ReturnsAsync(new Domain.Entities.Movie
             {
                 Id = createReviewDto.MovieId,
                 Title = "Nomadland",
@@ -96,7 +96,7 @@ namespace Movie.Tests.Reviews
             };
 
             var movieRepositoryMock = new Mock<IMovieRepository>();
-            movieRepositoryMock.Setup(movieRepository => movieRepository.ReadByIdAsync(createReviewDto.MovieId, CancellationToken.None)).ReturnsAsync(new Movie.Domain.Entities.Movie
+            movieRepositoryMock.Setup(movieRepository => movieRepository.ReadByIdAsync(createReviewDto.MovieId, CancellationToken.None)).ReturnsAsync(new Domain.Entities.Movie
             {
                 Id = createReviewDto.MovieId,
                 Title = "Gladiator",
@@ -134,7 +134,7 @@ namespace Movie.Tests.Reviews
             };
 
             var movieRepositoryMock = new Mock<IMovieRepository>();
-            movieRepositoryMock.Setup(movieRepository => movieRepository.ReadByIdAsync(createReviewDto.MovieId, CancellationToken.None)).ReturnsAsync(new Movie.Domain.Entities.Movie
+            movieRepositoryMock.Setup(movieRepository => movieRepository.ReadByIdAsync(createReviewDto.MovieId, CancellationToken.None)).ReturnsAsync(new Domain.Entities.Movie
             {
                 Id = createReviewDto.MovieId,
                 Title = "Nomadland",

@@ -3,7 +3,7 @@ using Movie.Application.Dtos.Movies;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Application.Validators.Movies;
 
-namespace Movie.Tests.Movies
+namespace Movie.Tests.Validators.Movies
 {
     public class CreateMovieWithMovieDetailsDtoValidatorTests
     {

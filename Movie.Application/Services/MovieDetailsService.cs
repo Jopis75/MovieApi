@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using Movie.Application.Dtos.Actors;
 using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.MovieDetails;
 using Movie.Application.Dtos.Movies;
@@ -151,6 +150,62 @@ namespace Movie.Application.Services
                 await unitOfWork.BeginTransactionAsync(cancellationToken);
 
                 var movieDetails = mapper.Map<MovieDetails>(updateMovieDetailsDto);
+                var updatedMovieDetails = await unitOfWork.MovieDetailsRepository.UpdateAsync(movieDetails, cancellationToken);
+
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                return mapper.Map<MovieDetailsDto>(updatedMovieDetails);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                throw;
+            }
+        }
+
+        public async Task<MovieDetailsDto> UpdateBudgetAsync(UpdateMovieDetailsBudgetDto updateMovieDetailsBudgetDto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await unitOfWork.BeginTransactionAsync(cancellationToken);
+
+                var movieDetails = await unitOfWork.MovieDetailsRepository.ReadByIdAsync(updateMovieDetailsBudgetDto.Id, cancellationToken);
+                movieDetails.Budget = updateMovieDetailsBudgetDto.Budget;
+                var updatedMovieDetails = await unitOfWork.MovieDetailsRepository.UpdateAsync(movieDetails, cancellationToken);
+
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                return mapper.Map<MovieDetailsDto>(updatedMovieDetails);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+                throw;
+            }
+        }
+
+        public async Task<MovieDetailsDto> UpdateSynopsisAsync(UpdateMovieDetailsSynopsisDto updateMovieDetailsSynopsisDto, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await unitOfWork.BeginTransactionAsync(cancellationToken);
+
+                var movieDetails = await unitOfWork.MovieDetailsRepository.ReadByIdAsync(updateMovieDetailsSynopsisDto.Id, cancellationToken);
+                movieDetails.Synopsis = updateMovieDetailsSynopsisDto.Synopsis;
                 var updatedMovieDetails = await unitOfWork.MovieDetailsRepository.UpdateAsync(movieDetails, cancellationToken);
 
                 await unitOfWork.CommitTransactionAsync(cancellationToken);

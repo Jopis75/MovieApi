@@ -18,5 +18,9 @@ namespace Movie.Application.Services.Interfaces
         Task<PaginationResponseDto<MovieDetailsDto>> ReadByMovieIdAsync(int movieId, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<MovieDetailsDto> UpdateAsync(UpdateMovieDetailsDto updateMovieDetailsDto, CancellationToken cancellationToken);
+
+        Task<MovieDetailsDto> UpdateBudgetAsync(UpdateMovieDetailsBudgetDto updateMovieDetailsBudgetDto, CancellationToken cancellationToken);
+
+        Task<MovieDetailsDto> UpdateSynopsisAsync(UpdateMovieDetailsSynopsisDto updateMovieDetailsSynopsisDto, CancellationToken cancellationToken);
     }
 }

@@ -3,36 +3,35 @@ using Movie.Application.Dtos.Movies;
 using Movie.Application.Interfaces.Persistence;
 using Movie.Application.Validators.Movies;
 
-namespace Movie.Tests.Movies
+namespace Movie.Tests.Validators.Movies
 {
-    public class UpdateMovieWithMovieDetailsDtoValidatorTests
+    public class CreateMovieWithMovieDetailsAndGenresDtoValidatorTests
     {
         [Fact]
-        public async Task ValidateAsync_ValidUpdateMovieWithMovieDetailsDto_ReturnsTrue()
+        public async Task ValidateAsync_ValidCreateMovieWithMovieDetailsAndGenresDto_ReturnsTrue()
         {
             // Arrange.
-            var updateMovieWithMovieDetailsDto = new UpdateMovieWithMovieDetailsDto
+            var createMovieWithMovieDetailsAndGenresDto = new CreateMovieWithMovieDetailsAndGenresDto
             {
-                Id = 1,
                 Title = "Napoleon",
                 Year = 2023,
                 Duration = 158,
                 Budget = 200000000.0M,
                 Synopsis = "A historical drama about the life of Napoleon Bonaparte.",
                 Language = "English",
-                MovieDetailsId = 1
+                GenreIds = [1, 2]
             };
 
             var movieRepositoryMock = new Mock<IMovieRepository>();
-            movieRepositoryMock.Setup(movieRepository => movieRepository.ExistsByTitleAsync(updateMovieWithMovieDetailsDto.Title, CancellationToken.None)).ReturnsAsync(false);
+            movieRepositoryMock.Setup(movieRepository => movieRepository.ExistsByTitleAsync(createMovieWithMovieDetailsAndGenresDto.Title, CancellationToken.None)).ReturnsAsync(false);
 
             var unitOfWorkMock = new Mock<IUnitOfWork>();
             unitOfWorkMock.Setup(unitOfWork => unitOfWork.MovieRepository).Returns(movieRepositoryMock.Object);
 
-            var updateMovieWithMovieDetailsDtoValidator = new UpdateMovieWithMovieDetailsDtoValidator(unitOfWorkMock.Object);
+            var createMovieWithMovieDetailsAndGenresDtoValidator = new CreateMovieWithMovieDetailsAndGenresDtoValidator(unitOfWorkMock.Object);
 
             // Act.
-            var validationResult = await updateMovieWithMovieDetailsDtoValidator.ValidateAsync(updateMovieWithMovieDetailsDto, CancellationToken.None);
+            var validationResult = await createMovieWithMovieDetailsAndGenresDtoValidator.ValidateAsync(createMovieWithMovieDetailsAndGenresDto, CancellationToken.None);
 
             // Assert.
             Assert.True(validationResult.IsValid);
@@ -40,31 +39,30 @@ namespace Movie.Tests.Movies
         }
 
         [Fact]
-        public async Task ValidateAsync_InvalidUpdateMovieWithMovieDetailsDto_ReturnsFalse()
+        public async Task ValidateAsync_InvalidCreateMovieWithMovieDetailsAndGenresDto_ReturnsFalse()
         {
             // Arrange.
-            var updateMovieWithMovieDetailsDto = new UpdateMovieWithMovieDetailsDto
+            var createMovieWithMovieDetailsAndGenresDto = new CreateMovieWithMovieDetailsAndGenresDto
             {
-                Id = 0,
                 Title = "Napoleon",
                 Year = 0,
                 Duration = 0,
                 Budget = 0.0M,
                 Synopsis = string.Empty,
                 Language = string.Empty,
-                MovieDetailsId = 0
+                GenreIds = [0, 0]
             };
 
             var movieRepositoryMock = new Mock<IMovieRepository>();
-            movieRepositoryMock.Setup(movieRepository => movieRepository.ExistsByTitleAsync(updateMovieWithMovieDetailsDto.Title, CancellationToken.None)).ReturnsAsync(false);
+            movieRepositoryMock.Setup(movieRepository => movieRepository.ExistsByTitleAsync(createMovieWithMovieDetailsAndGenresDto.Title, CancellationToken.None)).ReturnsAsync(false);
 
             var unitOfWorkMock = new Mock<IUnitOfWork>();
             unitOfWorkMock.Setup(unitOfWork => unitOfWork.MovieRepository).Returns(movieRepositoryMock.Object);
 
-            var updateMovieWithMovieDetailsDtoValidator = new UpdateMovieWithMovieDetailsDtoValidator(unitOfWorkMock.Object);
+            var createMovieWithMovieDetailsAndGenresDtoValidator = new CreateMovieWithMovieDetailsAndGenresDtoValidator(unitOfWorkMock.Object);
 
             // Act.
-            var validationResult = await updateMovieWithMovieDetailsDtoValidator.ValidateAsync(updateMovieWithMovieDetailsDto, CancellationToken.None);
+            var validationResult = await createMovieWithMovieDetailsAndGenresDtoValidator.ValidateAsync(createMovieWithMovieDetailsAndGenresDto, CancellationToken.None);
 
             // Assert.
             Assert.False(validationResult.IsValid);
