@@ -162,5 +162,24 @@ namespace Movie.Infrastructure.Persistence.Repositories
 
             return new PaginationResponseDto<Domain.Entities.Movie>(paginatedMovies, pageIndex, pageSize, totalCount);
         }
+
+        public async Task<PaginationResponseDto<Domain.Entities.Movie>> ReadByYearInclusiveBetweenAsync(int fromYear, int toYear, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            var movies = movieDbContext
+                .Set<Movie.Domain.Entities.Movie>()
+                .AsNoTracking()
+                .Include(movie => movie.MovieDetails)
+                .Include(movie => movie.MovieGenres)
+                    .ThenInclude(movieGenre => movieGenre.Genre)
+                .Include(movie => movie.MovieActors)
+                    .ThenInclude(movieActor => movieActor.Actor)
+                .Include(movie => movie.Reviews)
+                .Where(movie => movie.Year >= fromYear && movie.Year <= toYear);
+
+            var totalCount = await movies.CountAsync(cancellationToken);
+            var paginatedMovies = await movies.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+            return new PaginationResponseDto<Domain.Entities.Movie>(paginatedMovies, pageIndex, pageSize, totalCount);
+        }
     }
 }

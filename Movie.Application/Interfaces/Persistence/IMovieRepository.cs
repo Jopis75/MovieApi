@@ -19,5 +19,7 @@ namespace Movie.Application.Interfaces.Persistence
         Task<Movie.Domain.Entities.Movie> ReadByIdDetailAsync(int id, CancellationToken cancellationToken);
 
         Task<PaginationResponseDto<Movie.Domain.Entities.Movie>> ReadByReviewerNameDetailAsync(string reviewerName, int pageIndex, int pageSize, CancellationToken cancellationToken);
+
+        Task<PaginationResponseDto<Movie.Domain.Entities.Movie>> ReadByYearInclusiveBetweenAsync(int fromYear, int toYear, int pageIndex, int pageSize, CancellationToken cancellationToken);
     }
 }

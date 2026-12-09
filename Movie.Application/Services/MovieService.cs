@@ -327,6 +327,29 @@ namespace Movie.Application.Services
             }
         }
 
+        public async Task<PaginationResponseDto<MovieDetailDto>> ReadByYearInclusiveBetweenAsync(int fromYear, int toYear, int pageIndex, int pageSize, CancellationToken cancellationToken)
+        {
+            try
+            {
+                pageSize = Math.Min(pageSize, 100);
+
+                var paginationResponseDto = await unitOfWork.MovieRepository.ReadByYearInclusiveBetweenAsync(fromYear, toYear, pageIndex, pageSize, cancellationToken);
+                var movieDetailDtos = paginationResponseDto.Items.Select(mapper.Map<MovieDetailDto>);
+
+                return new PaginationResponseDto<MovieDetailDto>(movieDetailDtos, paginationResponseDto.PageIndex, paginationResponseDto.PageSize, paginationResponseDto.TotalCount);
+            }
+            catch (OperationCanceledException)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+            catch (Exception)
+            {
+                // ToDo: Add specific logging.
+                throw;
+            }
+        }
+
         public async Task<MovieDto> UpdateAsync(UpdateMovieDto updateMovieDto, CancellationToken cancellationToken)
         {
             try

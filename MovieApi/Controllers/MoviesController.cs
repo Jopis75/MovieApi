@@ -4,7 +4,9 @@ using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Movies;
 using Movie.Application.Services.Interfaces;
 
-[Route("api/[controller]")]
+[Route("api/v{version:apiVersion}/[controller]")]
+[Asp.Versioning.ApiVersion("1.0")]
+[Asp.Versioning.ApiVersion("2.0")]
 [ApiController]
 public class MoviesController(
     IMovieService movieService,
@@ -384,6 +386,44 @@ public class MoviesController(
             var paginatedResultDto = await movieService.ReadByReviewerNameDetailAsync(reviewerName, paginationRequestDto.PageIndex, paginationRequestDto.PageSize, cancellationToken);
 
             return StatusCode(StatusCodes.Status200OK, paginatedResultDto);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
+    [Asp.Versioning.MapToApiVersion("2.0")]
+    [HttpGet]
+    [Route("ReadByYearInclusiveBetweenAsync")]
+    [ProducesResponseType(typeof(PaginationResponseDto<MovieDetailDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<PaginationResponseDto<MovieDetailDto>>> ReadByYearInclusiveBetweenAsync(int fromYear, int toYear, PaginationRequestDto paginationRequestDto)
+    {
+        var cancellationToken = new CancellationTokenSource().Token;
+
+        try
+        {
+            if (fromYear <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "FromYear must be greater than 0.");
+            }
+
+            if (toYear <= 0)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "ToYear must be greater than 0.");
+            }
+
+            if (fromYear > toYear)
+            {
+                return StatusCode(StatusCodes.Status400BadRequest, "FromYear must be less than or equal to ToYear.");
+            }
+
+            var movieDto = await movieService.ReadByYearInclusiveBetweenAsync(fromYear, toYear, paginationRequestDto.PageIndex, paginationRequestDto.PageSize, cancellationToken);
+
+            return StatusCode(StatusCodes.Status200OK, movieDto);
         }
         catch (Exception ex)
         {

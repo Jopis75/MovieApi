@@ -6,7 +6,9 @@ using Movie.Application.Services.Interfaces;
 
 namespace MovieApi.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/v{version:apiVersion}/[controller]")]
+    [Asp.Versioning.ApiVersion("1.0")]
+    [Asp.Versioning.ApiVersion("2.0")]
     [ApiController]
     public class ReviewsController(
         IReviewService reviewService,

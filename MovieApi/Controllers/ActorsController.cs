@@ -4,7 +4,9 @@ using Movie.Application.Dtos.Actors;
 using Movie.Application.Dtos.Common;
 using Movie.Application.Services.Interfaces;
 
-[Route("api/[controller]")]
+[Route("api/v{version:apiVersion}/[controller]")]
+[Asp.Versioning.ApiVersion("1.0")]
+[Asp.Versioning.ApiVersion("2.0")]
 [ApiController]
 public class ActorsController(
     IActorService actorService,
