@@ -14,39 +14,39 @@ public class MovieDetailsController(
     IValidator<UpdateMovieDetailsSynopsisDto> updateMovieDetailsSynopsisDtoValidator,
     IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
 {
-    [HttpDelete]
-    [Route("DeleteAsync/{id}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> DeleteAsync(int id)
-    {
-        var cancellationToken = new CancellationTokenSource().Token;
+    //[HttpDelete]
+    //[Route("DeleteAsync/{id}")]
+    //[ProducesResponseType(StatusCodes.Status204NoContent)]
+    //[ProducesResponseType(StatusCodes.Status400BadRequest)]
+    //[ProducesResponseType(StatusCodes.Status404NotFound)]
+    //[ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    //public async Task<IActionResult> DeleteAsync(int id)
+    //{
+    //    var cancellationToken = new CancellationTokenSource().Token;
 
-        try
-        {
-            if (id <= 0)
-            {
-                return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
-            }
+    //    try
+    //    {
+    //        if (id <= 0)
+    //        {
+    //            return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
+    //        }
 
-            var exists = await movieDetailsService.ExistsAsync(id, cancellationToken);
+    //        var exists = await movieDetailsService.ExistsAsync(id, cancellationToken);
 
-            if (!exists)
-            {
-                return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {id} not found.");
-            }
+    //        if (!exists)
+    //        {
+    //            return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {id} not found.");
+    //        }
 
-            await movieDetailsService.DeleteAsync(id, cancellationToken);
+    //        await movieDetailsService.DeleteAsync(id, cancellationToken);
 
-            return StatusCode(StatusCodes.Status204NoContent);
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-        }
-    }
+    //        return StatusCode(StatusCodes.Status204NoContent);
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+    //    }
+    //}
 
     [HttpGet]
     [Route("ReadAllAsync")]
