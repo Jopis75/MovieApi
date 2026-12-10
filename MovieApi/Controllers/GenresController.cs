@@ -6,6 +6,29 @@ using Movie.Application.Services.Interfaces;
 
 namespace MovieApi.Controllers
 {
+    /// <summary>
+    /// Provides HTTP endpoints for creating, retrieving, updating, and deleting genres.
+    /// Supports retrieving genres with pagination and managing associations between genres
+    /// and movies.
+    /// </summary>
+    /// <param name="genreService">
+    /// The service used to perform genre-related operations.
+    /// </param>
+    /// <param name="movieService">
+    /// The service used to verify movie existence.
+    /// </param>
+    /// <param name="createGenreDtoValidator">
+    /// The validator used to validate genre creation requests.
+    /// </param>
+    /// <param name="createGenreWithMovieDtoValidator">
+    /// The validator used to validate genre creation requests associated with a movie.
+    /// </param>
+    /// <param name="updateGenreDtoValidator">
+    /// The validator used to validate genre update requests.
+    /// </param>
+    /// <param name="paginationRequestDtoValidator">
+    /// The validator used to validate pagination parameters.
+    /// </param>
     [Route("api/v{version:apiVersion}/[controller]")]
     [Asp.Versioning.ApiVersion("1.0")]
     [Asp.Versioning.ApiVersion("2.0")]
@@ -18,6 +41,18 @@ namespace MovieApi.Controllers
         IValidator<UpdateGenreDto> updateGenreDtoValidator,
         IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
     {
+        /// <summary>
+        /// Creates a new genre after validating the supplied genre data.
+        /// </summary>
+        /// <param name="createGenreDto">
+        /// The data used to create the genre.
+        /// </param>
+        /// <returns>
+        /// An <see cref="GenreDto"/> representing the newly created genre.
+        /// </returns>
+        /// <response code="201">The genre was created successfully.</response>
+        /// <response code="400">The request data is null or fails validation.</response>
+        /// <response code="500">An unexpected error occurred while creating the genre.</response>
         [HttpPost]
         [Route("CreateAsync")]
         [ProducesResponseType(typeof(GenreDto), StatusCodes.Status201Created)]
@@ -51,6 +86,16 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Creates a new genre and associates it with an existing movie.
+        /// </summary>
+        /// <param name="createGenreWithMovieDto">
+        /// The genre and movie association data used to create the genre.
+        /// </param>
+        /// <returns>
+        /// An HTTP 201 response containing the created genre, or an appropriate error response
+        /// when the request is invalid, the movie does not exist, or an unexpected error occurs.
+        /// </returns>
         [HttpPost]
         [Route("CreateWithMovieAsync")]
         [ProducesResponseType(typeof(GenreDto), StatusCodes.Status201Created)]
@@ -92,6 +137,19 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Deletes the genre identified by the specified ID.
+        /// </summary>
+        /// <param name="id">The unique identifier of the genre to delete.</param>
+        /// <returns>
+        /// An HTTP 204 response when the genre is deleted successfully; otherwise, an HTTP 400 response
+        /// when the ID is invalid, an HTTP 404 response when the genre does not exist, or an HTTP 500
+        /// response when an unexpected error occurs.
+        /// </returns>
+        /// <response code="204">The genre was deleted successfully.</response>
+        /// <response code="400">The genre ID is less than or equal to zero.</response>
+        /// <response code="404">The specified genre was not found.</response>
+        /// <response code="500">An unexpected error occurred while deleting the genre.</response>
         [HttpDelete]
         [Route("DeleteAsync/{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -126,6 +184,19 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves a paginated list of all genres after validating the pagination request.
+        /// </summary>
+        /// <param name="paginationRequestDto">
+        /// The pagination settings, including the page index and page size.
+        /// </param>
+        /// <returns>
+        /// A paginated collection of <see cref="GenreDto"/> objects, or an appropriate error response
+        /// when the request is invalid or an unexpected error occurs.
+        /// </returns>
+        /// <response code="200">The paginated list of genres was retrieved successfully.</response>
+        /// <response code="400">The pagination request is null or fails validation.</response>
+        /// <response code="500">An unexpected error occurred while retrieving the genres.</response>
         [HttpGet]
         [Route("ReadAllAsync")]
         [ProducesResponseType(typeof(PaginationResponseDto<GenreDto>), StatusCodes.Status200OK)]
@@ -159,6 +230,20 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves a genre by its unique identifier.
+        /// </summary>
+        /// <param name="id">
+        /// The unique identifier of the genre to retrieve.
+        /// </param>
+        /// <returns>
+        /// An <see cref="GenreDto"/> containing the requested genre, or an appropriate error response
+        /// when the identifier is invalid, the genre does not exist, or an unexpected error occurs.
+        /// </returns>
+        /// <response code="200">The genre was retrieved successfully.</response>
+        /// <response code="400">The genre identifier must be greater than zero.</response>
+        /// <response code="404">No genre was found with the specified identifier.</response>
+        /// <response code="500">An unexpected error occurred while retrieving the genre.</response>
         [HttpGet]
         [Route("ReadByIdAsync")]
         [ProducesResponseType(typeof(GenreDto), StatusCodes.Status200OK)]
@@ -191,6 +276,20 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves a paginated list of genres associated with the specified movie.
+        /// </summary>
+        /// <param name="movieId">The unique identifier of the movie.</param>
+        /// <param name="paginationRequestDto">
+        /// The pagination parameters used to specify the page index and page size.
+        /// </param>
+        /// <returns>
+        /// A paginated collection of genres associated with the movie.
+        /// Returns <see cref="StatusCodes.Status400BadRequest"/> when the movie identifier
+        /// or pagination parameters are invalid, <see cref="StatusCodes.Status404NotFound"/>
+        /// when the movie does not exist, or
+        /// <see cref="StatusCodes.Status500InternalServerError"/> when an unexpected error occurs.
+        /// </returns>
         [HttpGet]
         [Route("ReadByMovieIdAsync")]
         [ProducesResponseType(typeof(PaginationResponseDto<GenreDto>), StatusCodes.Status200OK)]
@@ -236,6 +335,18 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Updates an existing genre after validating the supplied genre data.
+        /// </summary>
+        /// <param name="updateGenreDto">
+        /// The genre data containing the identifier and updated values.
+        /// </param>
+        /// <returns>
+        /// Returns <see cref="StatusCodes.Status204NoContent"/> when the genre is updated successfully;
+        /// <see cref="StatusCodes.Status400BadRequest"/> when the request is null or validation fails;
+        /// <see cref="StatusCodes.Status404NotFound"/> when the genre does not exist; or
+        /// <see cref="StatusCodes.Status500InternalServerError"/> when an unexpected error occurs.
+        /// </returns>
         [HttpPut]
         [Route("UpdateAsync")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]

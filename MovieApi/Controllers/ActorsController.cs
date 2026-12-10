@@ -4,6 +4,32 @@ using Movie.Application.Dtos.Actors;
 using Movie.Application.Dtos.Common;
 using Movie.Application.Services.Interfaces;
 
+/// <summary>
+/// Provides HTTP API endpoints for creating, retrieving, updating, and deleting actors.
+/// </summary>
+/// <remarks>
+/// This controller supports API versions 1.0 and 2.0 and delegates actor-related
+/// operations to <see cref="IActorService"/>. Movie-related validations are delegated
+/// to <see cref="IMovieService"/>.
+/// </remarks>
+/// <param name="actorService">
+/// The service used to manage actors.
+/// </param>
+/// <param name="movieService">
+/// The service used to verify movie existence when associating actors with movies.
+/// </param>
+/// <param name="createActorDtoValidator">
+/// The validator for actor creation requests.
+/// </param>
+/// <param name="createActorWithMovieDtoValidator">
+/// The validator for actor creation requests that include a movie association.
+/// </param>
+/// <param name="updateActorDtoValidator">
+/// The validator for actor update requests.
+/// </param>
+/// <param name="paginationRequestDtoValidator">
+/// The validator for pagination request parameters.
+/// </param>
 [Route("api/v{version:apiVersion}/[controller]")]
 [Asp.Versioning.ApiVersion("1.0")]
 [Asp.Versioning.ApiVersion("2.0")]
@@ -16,6 +42,18 @@ public class ActorsController(
     IValidator<UpdateActorDto> updateActorDtoValidator,
     IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
 {
+    /// <summary>
+    /// Creates a new actor after validating the supplied actor data.
+    /// </summary>
+    /// <param name="createActorDto">
+    /// The data used to create the actor.
+    /// </param>
+    /// <returns>
+    /// A <see cref="StatusCodes.Status201Created"/> response containing the created actor,
+    /// a <see cref="StatusCodes.Status400BadRequest"/> response when the input is null or
+    /// invalid, or a <see cref="StatusCodes.Status500InternalServerError"/> response when
+    /// an unexpected error occurs.
+    /// </returns>
     [HttpPost]
     [Route("CreateAsync")]
     [ProducesResponseType(typeof(ActorDto), StatusCodes.Status201Created)]
@@ -49,6 +87,19 @@ public class ActorsController(
         }
     }
 
+    /// <summary>
+    /// Creates a new actor and associates the actor with an existing movie.
+    /// </summary>
+    /// <param name="createActorWithMovieDto">
+    /// The actor and movie association data used to create the actor.
+    /// </param>
+    /// <returns>
+    /// Returns the newly created actor with a <see cref="StatusCodes.Status201Created" />
+    /// response. Returns <see cref="StatusCodes.Status400BadRequest" /> when the request
+    /// is null or validation fails, <see cref="StatusCodes.Status404NotFound" /> when the
+    /// specified movie does not exist, or <see cref="StatusCodes.Status500InternalServerError" />
+    /// when an unexpected error occurs.
+    /// </returns>
     [HttpPost]
     [Route("CreateWithMovieAsync")]
     [ProducesResponseType(typeof(ActorDto), StatusCodes.Status201Created)]
@@ -90,6 +141,16 @@ public class ActorsController(
         }
     }
 
+    /// <summary>
+    /// Deletes an actor by identifier.
+    /// </summary>
+    /// <param name="id">The unique identifier of the actor to delete.</param>
+    /// <returns>
+    /// An HTTP 204 response when the actor is deleted;
+    /// an HTTP 400 response when the identifier is not greater than zero;
+    /// an HTTP 404 response when the actor does not exist;
+    /// or an HTTP 500 response when an unexpected error occurs.
+    /// </returns>
     [HttpDelete]
     [Route("DeleteAsync/{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -124,6 +185,15 @@ public class ActorsController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of actors.
+    /// </summary>
+    /// <param name="paginationRequestDto">
+    /// The pagination settings, including the requested page index and page size.
+    /// </param>
+    /// <returns>
+    /// An <see cref="ActionResult{T}" /> containing the paginated actor results.
+    /// </returns>
     [HttpGet]
     [Route("ReadAllAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<ActorDto>), StatusCodes.Status200OK)]
@@ -157,6 +227,16 @@ public class ActorsController(
         }
     }
 
+    /// <summary>
+    /// Retrieves an actor by its unique identifier.
+    /// </summary>
+    /// <param name="id">The unique identifier of the actor to retrieve.</param>
+    /// <returns>
+    /// An <see cref="ActorDto"/> with an HTTP 200 response when the actor is found;
+    /// an HTTP 400 response when <paramref name="id"/> is not greater than zero;
+    /// an HTTP 404 response when no actor exists with the specified identifier;
+    /// or an HTTP 500 response when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByIdAsync")]
     [ProducesResponseType(typeof(ActorDto), StatusCodes.Status200OK)]
@@ -189,6 +269,20 @@ public class ActorsController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of actors associated with the specified movie.
+    /// </summary>
+    /// <param name="movieId">The unique identifier of the movie.</param>
+    /// <param name="paginationRequestDto">
+    /// The pagination settings, including the page index and page size.
+    /// </param>
+    /// <returns>
+    /// An <see cref="ActionResult{TValue}"/> containing a
+    /// <see cref="PaginationResponseDto{ActorDto}"/> with the matching actors.
+    /// Returns <c>400 Bad Request</c> when the movie identifier or pagination
+    /// settings are invalid, <c>404 Not Found</c> when the movie does not exist,
+    /// or <c>500 Internal Server Error</c> when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByMovieIdAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<ActorDto>), StatusCodes.Status200OK)]
@@ -234,6 +328,18 @@ public class ActorsController(
         }
     }
 
+    /// <summary>
+    /// Updates an existing actor.
+    /// </summary>
+    /// <param name="updateActorDto">
+    /// The actor data to update, including the actor's identifier and modified properties.
+    /// </param>
+    /// <returns>
+    /// A <see cref="StatusCodes.Status204NoContent"/> response when the actor is updated successfully;
+    /// <see cref="StatusCodes.Status400BadRequest"/> when the request is null or fails validation;
+    /// <see cref="StatusCodes.Status404NotFound"/> when the actor does not exist; or
+    /// <see cref="StatusCodes.Status500InternalServerError"/> when an unexpected error occurs.
+    /// </returns>
     [HttpPut]
     [Route("UpdateAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

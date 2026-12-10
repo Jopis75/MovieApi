@@ -4,6 +4,37 @@ using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Movies;
 using Movie.Application.Services.Interfaces;
 
+/// <summary>
+/// Provides versioned HTTP endpoints for creating, retrieving, updating, and deleting
+/// movies and their associated details and genres.
+/// </summary>
+/// <param name="movieService">
+/// Service used to perform movie and movie-detail operations.
+/// </param>
+/// <param name="genreService">
+/// Service used to validate and retrieve movie genres.
+/// </param>
+/// <param name="createMovieWithMovieDetailsDtoValidator">
+/// Validator for movie creation requests containing movie details.
+/// </param>
+/// <param name="createMovieWithMovieDetailsAndGenresDtoValidator">
+/// Validator for movie creation requests containing movie details and genres.
+/// </param>
+/// <param name="updateMovieGenresDtoValidator">
+/// Validator for requests that update a movie's associated genres.
+/// </param>
+/// <param name="updateMovieWithMovieDetailsDtoValidator">
+/// Validator for requests that update a movie and its associated details.
+/// </param>
+/// <param name="updateMovieYearDtoValidator">
+/// Validator for requests that update a movie's release year.
+/// </param>
+/// <param name="updateMovieDurationDtoValidator">
+/// Validator for requests that update a movie's duration.
+/// </param>
+/// <param name="paginationRequestDtoValidator">
+/// Validator for pagination query parameters used by paginated endpoints.
+/// </param>
 [Route("api/v{version:apiVersion}/[controller]")]
 [Asp.Versioning.ApiVersion("1.0")]
 [Asp.Versioning.ApiVersion("2.0")]
@@ -19,6 +50,15 @@ public class MoviesController(
     IValidator<UpdateMovieDurationDto> updateMovieDurationDtoValidator,
     IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
 {
+    /// <summary>
+    /// Creates a new movie with its associated movie details and genres.
+    /// </summary>
+    /// <param name="createMovieWithMovieDetailsAndGenresDto">
+    /// The movie data, details, and genres used to create the movie.
+    /// </param>
+    /// <returns>
+    /// Returns the created movie when successful; otherwise, returns a validation or server error response.
+    /// </returns>
     [HttpPost]
     [Route("CreateWithMovieDetailsAndGenresAsync")]
     [ProducesResponseType(typeof(MovieDto), StatusCodes.Status201Created)]
@@ -52,6 +92,18 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Creates a movie together with its associated movie details.
+    /// </summary>
+    /// <param name="createMovieWithMovieDetailsDto">
+    /// The movie and movie details to create.
+    /// </param>
+    /// <returns>
+    /// A <see cref="MovieDto"/> representing the newly created movie.
+    /// Returns <c>400 Bad Request</c> when the request is null or fails validation,
+    /// <c>201 Created</c> when the movie is created successfully, or
+    /// <c>500 Internal Server Error</c> when an unexpected error occurs.
+    /// </returns>
     [HttpPost]
     [Route("CreateWithMovieDetailsAsync")]
     [ProducesResponseType(typeof(MovieDto), StatusCodes.Status201Created)]
@@ -85,6 +137,16 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Deletes the movie with the specified identifier.
+    /// </summary>
+    /// <param name="id">The unique identifier of the movie to delete.</param>
+    /// <returns>
+    /// A <see cref="StatusCodes.Status204NoContent"/> response when the movie is deleted;
+    /// a <see cref="StatusCodes.Status400BadRequest"/> response when <paramref name="id"/> is invalid;
+    /// a <see cref="StatusCodes.Status404NotFound"/> response when the movie does not exist;
+    /// or a <see cref="StatusCodes.Status500InternalServerError"/> response when an unexpected error occurs.
+    /// </returns>
     [HttpDelete]
     [Route("DeleteAsync/{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -119,6 +181,13 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves all movies.
+    /// </summary>
+    /// <returns>
+    /// An <see cref="IEnumerable{MovieDto}"/> containing all movies when successful;
+    /// or a <c>500 Internal Server Error</c> response when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadAllAsync")]
     [ProducesResponseType(typeof(IEnumerable<MovieDto>), StatusCodes.Status200OK)]
@@ -139,6 +208,17 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of movies with detailed information.
+    /// </summary>
+    /// <param name="paginationRequestDto">
+    /// The pagination settings, including the page index and page size.
+    /// </param>
+    /// <returns>
+    /// An HTTP 200 response containing the paginated movie details,
+    /// an HTTP 400 response when the pagination request is missing or invalid,
+    /// or an HTTP 500 response when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadAllDetailAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<MovieDetailDto>), StatusCodes.Status200OK)]
@@ -172,6 +252,17 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated collection of detailed movie information filtered by actor and genre name.
+    /// </summary>
+    /// <param name="actorName">The name of the actor used to filter the movies.</param>
+    /// <param name="genreName">The name of the genre used to filter the movies.</param>
+    /// <param name="paginationRequestDto">The pagination settings, including page index and page size.</param>
+    /// <returns>
+    /// An <see cref="ActionResult{T}"/> containing a
+    /// <see cref="PaginationResponseDto{T}"/> of <see cref="MovieDetailDto"/> instances.
+    /// Returns a bad request if a filter or pagination value is invalid, or an internal server error if an unexpected exception occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByActorNameAndGenreNameDetailAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<MovieDetailDto>), StatusCodes.Status200OK)]
@@ -215,6 +306,21 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated collection of detailed movie information for movies
+    /// associated with the specified actor.
+    /// </summary>
+    /// <param name="actorName">
+    /// The name of the actor whose movies should be retrieved.
+    /// </param>
+    /// <param name="paginationRequestDto">
+    /// The pagination settings, including the page index and page size.
+    /// </param>
+    /// <returns>
+    /// An HTTP 200 response containing the paginated movie details when the request
+    /// is successful; an HTTP 400 response when the actor name or pagination request
+    /// is invalid; or an HTTP 500 response when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByActorNameDetailAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<MovieDetailDto>), StatusCodes.Status200OK)]
@@ -253,6 +359,21 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated collection of movies associated with the specified genre.
+    /// </summary>
+    /// <param name="genreName">
+    /// The name of the genre used to filter the movies.
+    /// </param>
+    /// <param name="paginationRequestDto">
+    /// The pagination settings, including the page index and page size.
+    /// </param>
+    /// <returns>
+    /// An <see cref="ActionResult{T}"/> containing a
+    /// <see cref="PaginationResponseDto{T}"/> of <see cref="MovieDetailDto"/> objects
+    /// when the request succeeds; otherwise, a bad-request or internal-server-error
+    /// response.
+    /// </returns>
     [HttpGet]
     [Route("ReadByGenreNameDetailAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<MovieDetailDto>), StatusCodes.Status200OK)]
@@ -291,6 +412,16 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a movie by its identifier.
+    /// </summary>
+    /// <param name="id">The unique identifier of the movie to retrieve.</param>
+    /// <returns>
+    /// A <see cref="MovieDto"/> when the movie is found;
+    /// <c>400 Bad Request</c> when <paramref name="id"/> is not greater than zero;
+    /// <c>404 Not Found</c> when no movie matches the specified identifier; or
+    /// <c>500 Internal Server Error</c> when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByIdAsync")]
     [ProducesResponseType(typeof(MovieDto), StatusCodes.Status200OK)]
@@ -323,6 +454,15 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves detailed information for a movie by its identifier.
+    /// </summary>
+    /// <param name="id">The unique identifier of the movie to retrieve.</param>
+    /// <returns>
+    /// An <see cref="ActionResult{T}"/> containing the movie details when found;
+    /// otherwise, a 400 response when the identifier is invalid, a 404 response
+    /// when the movie does not exist, or a 500 response when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByIdDetailAsync")]
     [ProducesResponseType(typeof(MovieDetailDto), StatusCodes.Status200OK)]
@@ -355,6 +495,23 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated collection of movie details for movies reviewed by the
+    /// specified reviewer.
+    /// </summary>
+    /// <param name="reviewerName">
+    /// The name of the reviewer whose reviewed movies should be retrieved.
+    /// </param>
+    /// <param name="paginationRequestDto">
+    /// The pagination settings supplied in the query string.
+    /// </param>
+    /// <returns>
+    /// An <see cref="ActionResult{T}"/> containing a
+    /// <see cref="PaginationResponseDto{MovieDetailDto}"/> with the matching movie
+    /// details and pagination metadata; otherwise, a 400 response when the reviewer
+    /// name or pagination request is invalid, or a 500 response when an unexpected
+    /// error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByReviewerNameDetailAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<MovieDetailDto>), StatusCodes.Status200OK)]
@@ -393,6 +550,23 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of movies released between the specified years,
+    /// including movies released in both boundary years.
+    /// </summary>
+    /// <param name="fromYear">
+    /// The beginning year of the inclusive release-year range.
+    /// </param>
+    /// <param name="toYear">
+    /// The ending year of the inclusive release-year range.
+    /// </param>
+    /// <param name="paginationRequestDto">
+    /// The pagination settings, including the page index and page size.
+    /// </param>
+    /// <returns>
+    /// A paginated collection of detailed movie information matching the specified
+    /// inclusive year range.
+    /// </returns>
     [Asp.Versioning.MapToApiVersion("2.0")]
     [HttpGet]
     [Route("ReadByYearInclusiveBetweenAsync")]
@@ -400,7 +574,7 @@ public class MoviesController(
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<PaginationResponseDto<MovieDetailDto>>> ReadByYearInclusiveBetweenAsync(int fromYear, int toYear, PaginationRequestDto paginationRequestDto)
+    public async Task<ActionResult<PaginationResponseDto<MovieDetailDto>>> ReadByYearInclusiveBetweenAsync(int fromYear, int toYear, [FromQuery] PaginationRequestDto paginationRequestDto)
     {
         var cancellationToken = new CancellationTokenSource().Token;
 
@@ -421,9 +595,9 @@ public class MoviesController(
                 return StatusCode(StatusCodes.Status400BadRequest, "FromYear must be less than or equal to ToYear.");
             }
 
-            var movieDto = await movieService.ReadByYearInclusiveBetweenAsync(fromYear, toYear, paginationRequestDto.PageIndex, paginationRequestDto.PageSize, cancellationToken);
+            var paginationResponseDto = await movieService.ReadByYearInclusiveBetweenAsync(fromYear, toYear, paginationRequestDto.PageIndex, paginationRequestDto.PageSize, cancellationToken);
 
-            return StatusCode(StatusCodes.Status200OK, movieDto);
+            return StatusCode(StatusCodes.Status200OK, paginationResponseDto);
         }
         catch (Exception ex)
         {
@@ -431,6 +605,18 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Updates the duration of an existing movie.
+    /// </summary>
+    /// <param name="updateMovieDurationDto">
+    /// The movie identifier and the new duration in minutes.
+    /// </param>
+    /// <returns>
+    /// A <see cref="StatusCodes.Status204NoContent"/> response when the duration is updated;
+    /// <see cref="StatusCodes.Status400BadRequest"/> when the request is null or invalid;
+    /// <see cref="StatusCodes.Status404NotFound"/> when the movie does not exist; or
+    /// <see cref="StatusCodes.Status500InternalServerError"/> when an unexpected error occurs.
+    /// </returns>
     [HttpPatch]
     [Route("UpdateDurationAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -472,6 +658,16 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Updates the genres associated with an existing movie.
+    /// </summary>
+    /// <param name="updateMovieGenresDto">
+    /// The update request containing the movie identifier and the genre identifiers to associate with the movie.
+    /// </param>
+    /// <returns>
+    /// An HTTP 204 response when the genres are updated successfully; otherwise, an HTTP 400 response for invalid input,
+    /// an HTTP 404 response when the movie or a genre cannot be found, or an HTTP 500 response when an unexpected error occurs.
+    /// </returns>
     [HttpPut]
     [Route("UpdateGenresAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -523,6 +719,16 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Updates an existing movie and its associated movie details.
+    /// </summary>
+    /// <param name="updateMovieWithMovieDetailsDto">
+    /// The update request containing the movie identifier, movie information, and associated movie details.
+    /// </param>
+    /// <returns>
+    /// An HTTP 204 response when the movie is updated successfully; otherwise, an HTTP 400 response for invalid input,
+    /// an HTTP 404 response when the movie cannot be found, or an HTTP 500 response when an unexpected error occurs.
+    /// </returns>
     [HttpPut]
     [Route("UpdateWithMovieDetailsAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -564,6 +770,18 @@ public class MoviesController(
         }
     }
 
+    /// <summary>
+    /// Updates the release year of an existing movie.
+    /// </summary>
+    /// <param name="updateMovieYearDto">
+    /// The movie identifier and the new release year.
+    /// </param>
+    /// <returns>
+    /// A <see cref="StatusCodes.Status204NoContent"/> response when the movie year is updated;
+    /// <see cref="StatusCodes.Status400BadRequest"/> when the request is null or invalid;
+    /// <see cref="StatusCodes.Status404NotFound"/> when the specified movie does not exist; or
+    /// <see cref="StatusCodes.Status500InternalServerError"/> when an unexpected error occurs.
+    /// </returns>
     [HttpPatch]
     [Route("UpdateYearAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

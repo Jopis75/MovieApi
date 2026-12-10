@@ -2,6 +2,7 @@ using Asp.Versioning;
 using Microsoft.OpenApi;
 using Movie.Application.Extensions;
 using Movie.Infrastructure.Extensions;
+using System.Reflection;
 
 namespace MovieApi
 {
@@ -43,6 +44,11 @@ namespace MovieApi
                     Title = "MovieApi",
                     Version = "v2"
                 });
+
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+
+                options.IncludeXmlComments(xmlPath);
             });
 
             var app = builder.Build();

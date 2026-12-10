@@ -4,6 +4,27 @@ using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.MovieDetails;
 using Movie.Application.Services.Interfaces;
 
+/// <summary>
+/// Provides HTTP endpoints for retrieving and updating movie details.
+/// </summary>
+/// <param name="movieDetailsService">
+/// Provides access to movie details data and operations.
+/// </param>
+/// <param name="movieService">
+/// Provides access to movie data used to verify that movies exist.
+/// </param>
+/// <param name="updateMovieDetailsBudgetDtoValidator">
+/// Validates requests that update a movie's budget.
+/// </param>
+/// <param name="updateMovieDetailsDtoValidator">
+/// Validates requests that update movie details.
+/// </param>
+/// <param name="updateMovieDetailsSynopsisDtoValidator">
+/// Validates requests that update a movie's synopsis.
+/// </param>
+/// <param name="paginationRequestDtoValidator">
+/// Validates pagination parameters used by read operations.
+/// </param>
 [Route("api/v{version:apiVersion}/[controller]")]
 [Asp.Versioning.ApiVersion("1.0")]
 [Asp.Versioning.ApiVersion("2.0")]
@@ -16,40 +37,17 @@ public class MovieDetailsController(
     IValidator<UpdateMovieDetailsSynopsisDto> updateMovieDetailsSynopsisDtoValidator,
     IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
 {
-    //[HttpDelete]
-    //[Route("DeleteAsync/{id}")]
-    //[ProducesResponseType(StatusCodes.Status204NoContent)]
-    //[ProducesResponseType(StatusCodes.Status400BadRequest)]
-    //[ProducesResponseType(StatusCodes.Status404NotFound)]
-    //[ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    //public async Task<IActionResult> DeleteAsync(int id)
-    //{
-    //    var cancellationToken = new CancellationTokenSource().Token;
-
-    //    try
-    //    {
-    //        if (id <= 0)
-    //        {
-    //            return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
-    //        }
-
-    //        var exists = await movieDetailsService.ExistsAsync(id, cancellationToken);
-
-    //        if (!exists)
-    //        {
-    //            return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {id} not found.");
-    //        }
-
-    //        await movieDetailsService.DeleteAsync(id, cancellationToken);
-
-    //        return StatusCode(StatusCodes.Status204NoContent);
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
-    //    }
-    //}
-
+    /// <summary>
+    /// Retrieves a paginated collection of movie details.
+    /// </summary>
+    /// <param name="paginationRequestDto">
+    /// The pagination parameters, including the requested page index and page size.
+    /// </param>
+    /// <returns>
+    /// An <see cref="ActionResult{T}"/> containing a
+    /// <see cref="PaginationResponseDto{T}"/> of <see cref="MovieDetailsDto"/> objects
+    /// when the request succeeds; otherwise, a bad-request or server-error response.
+    /// </returns>
     [HttpGet]
     [Route("ReadAllAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<MovieDetailsDto>), StatusCodes.Status200OK)]
@@ -83,6 +81,16 @@ public class MovieDetailsController(
         }
     }
 
+    /// <summary>
+    /// Retrieves movie details by their unique identifier.
+    /// </summary>
+    /// <param name="id">The unique identifier of the movie details to retrieve.</param>
+    /// <returns>
+    /// An HTTP 200 response containing the movie details when found;
+    /// an HTTP 400 response when the identifier is not greater than zero;
+    /// an HTTP 404 response when no matching movie details exist; or
+    /// an HTTP 500 response when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByIdAsync")]
     [ProducesResponseType(typeof(MovieDetailsDto), StatusCodes.Status200OK)]
@@ -115,6 +123,19 @@ public class MovieDetailsController(
         }
     }
 
+    /// <summary>
+    /// Retrieves a paginated list of details for the specified movie.
+    /// </summary>
+    /// <param name="movieId">The unique identifier of the movie.</param>
+    /// <param name="paginationRequestDto">
+    /// The pagination settings, including the requested page index and page size.
+    /// </param>
+    /// <returns>
+    /// An HTTP 200 response containing the paginated movie details when the request
+    /// is valid and the movie exists; otherwise, an HTTP 400 response for invalid
+    /// input, an HTTP 404 response when the movie is not found, or an HTTP 500
+    /// response when an unexpected error occurs.
+    /// </returns>
     [HttpGet]
     [Route("ReadByMovieIdAsync")]
     [ProducesResponseType(typeof(PaginationResponseDto<MovieDetailsDto>), StatusCodes.Status200OK)]
@@ -160,6 +181,17 @@ public class MovieDetailsController(
         }
     }
 
+    /// <summary>
+    /// Updates an existing movie details record.
+    /// </summary>
+    /// <param name="updateMovieDetailsDto">
+    /// The movie details data to validate and update.
+    /// </param>
+    /// <returns>
+    /// A <see cref="StatusCodes.Status204NoContent"/> response when the movie details
+    /// are updated successfully; otherwise, a bad request, not found, or internal
+    /// server error response.
+    /// </returns>
     [HttpPut]
     [Route("UpdateAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -201,6 +233,18 @@ public class MovieDetailsController(
         }
     }
 
+    /// <summary>
+    /// Updates the budget for an existing movie's details.
+    /// </summary>
+    /// <param name="updateMovieDetailsBudgetDto">
+    /// The movie details identifier and the new budget value.
+    /// </param>
+    /// <returns>
+    /// Returns <see cref="StatusCodes.Status204NoContent"/> when the budget is updated successfully;
+    /// <see cref="StatusCodes.Status400BadRequest"/> when the request is null or invalid;
+    /// <see cref="StatusCodes.Status404NotFound"/> when the movie details record does not exist;
+    /// or <see cref="StatusCodes.Status500InternalServerError"/> when an unexpected error occurs.
+    /// </returns>
     [HttpPatch]
     [Route("UpdateBudgetAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -242,6 +286,16 @@ public class MovieDetailsController(
         }
     }
 
+    /// <summary>
+    /// Updates the synopsis for an existing movie.
+    /// </summary>
+    /// <param name="updateMovieDetailsSynopsisDto">
+    /// The movie identifier and updated synopsis.
+    /// </param>
+    /// <returns>
+    /// A 204 No Content response when the synopsis is updated; otherwise, a 400 Bad Request,
+    /// 404 Not Found, or 500 Internal Server Error response.
+    /// </returns>
     [HttpPatch]
     [Route("UpdateSynopsisAsync")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

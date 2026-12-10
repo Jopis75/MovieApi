@@ -6,6 +6,25 @@ using Movie.Application.Services.Interfaces;
 
 namespace MovieApi.Controllers
 {
+    /// <summary>
+    /// Provides HTTP endpoints for creating, retrieving, updating, and deleting movie reviews.
+    /// Supports API versions 1.0 and 2.0.
+    /// </summary>
+    /// <param name="reviewService">
+    /// Service used to perform review-related operations.
+    /// </param>
+    /// <param name="movieService">
+    /// Service used to verify the existence of associated movies.
+    /// </param>
+    /// <param name="createReviewDtoValidator">
+    /// Validator used to validate review creation requests.
+    /// </param>
+    /// <param name="updateReviewDtoValidator">
+    /// Validator used to validate review update requests.
+    /// </param>
+    /// <param name="paginationRequestDtoValidator">
+    /// Validator used to validate pagination parameters.
+    /// </param>
     [Route("api/v{version:apiVersion}/[controller]")]
     [Asp.Versioning.ApiVersion("1.0")]
     [Asp.Versioning.ApiVersion("2.0")]
@@ -17,6 +36,19 @@ namespace MovieApi.Controllers
         IValidator<UpdateReviewDto> updateReviewDtoValidator,
         IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
     {
+        /// <summary>
+        /// Creates a new review for an existing movie.
+        /// </summary>
+        /// <param name="createReviewDto">
+        /// The review data to validate and create, including the associated movie identifier.
+        /// </param>
+        /// <returns>
+        /// A <see cref="ReviewDto"/> representing the created review.
+        /// </returns>
+        /// <response code="201">The review was created successfully.</response>
+        /// <response code="400">The request is null or contains invalid review data.</response>
+        /// <response code="404">The specified movie does not exist.</response>
+        /// <response code="500">An unexpected error occurred while creating the review.</response>
         [HttpPost]
         [Route("CreateAsync")]
         [ProducesResponseType(typeof(ReviewDto), StatusCodes.Status201Created)]
@@ -58,6 +90,19 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Deletes an existing review.
+        /// </summary>
+        /// <param name="id">
+        /// The unique identifier of the review to delete.
+        /// </param>
+        /// <returns>
+        /// A <see cref="StatusCodes.Status204NoContent"/> response when the review is deleted successfully.
+        /// </returns>
+        /// <response code="204">The review was deleted successfully.</response>
+        /// <response code="400">The review identifier is less than or equal to zero.</response>
+        /// <response code="404">The specified review does not exist.</response>
+        /// <response code="500">An unexpected error occurred while deleting the review.</response>
         [HttpDelete]
         [Route("DeleteAsync/{id}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -92,6 +137,14 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves all reviews.
+        /// </summary>
+        /// <returns>
+        /// A collection of <see cref="ReviewDto"/> objects representing all reviews.
+        /// </returns>
+        /// <response code="200">The reviews were retrieved successfully.</response>
+        /// <response code="500">An unexpected error occurred while retrieving the reviews.</response>
         [HttpGet]
         [Route("ReadAllAsync")]
         [ProducesResponseType(typeof(IEnumerable<ReviewDto>), StatusCodes.Status200OK)]
@@ -112,6 +165,16 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves a review by its unique identifier.
+        /// </summary>
+        /// <param name="id">The unique identifier of the review to retrieve.</param>
+        /// <returns>
+        /// An HTTP 200 response containing the review when found; an HTTP 400 response
+        /// when <paramref name="id"/> is less than or equal to zero; an HTTP 404 response
+        /// when no review exists with the specified identifier; or an HTTP 500 response
+        /// when an unexpected error occurs.
+        /// </returns>
         [HttpGet]
         [Route("ReadByIdAsync")]
         [ProducesResponseType(typeof(ReviewDto), StatusCodes.Status200OK)]
@@ -144,6 +207,17 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves a paginated list of reviews associated with the specified movie.
+        /// </summary>
+        /// <param name="movieId">The unique identifier of the movie.</param>
+        /// <param name="paginationRequestDto">
+        /// The pagination settings, including the page index and page size.
+        /// </param>
+        /// <returns>
+        /// An <see cref="PaginationResponseDto{ReviewDto}" /> containing the reviews
+        /// for the specified movie.
+        /// </returns>
         [HttpGet]
         [Route("ReadByMovieIdAsync")]
         [ProducesResponseType(typeof(PaginationResponseDto<ReviewDto>), StatusCodes.Status200OK)]
@@ -189,6 +263,23 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves a paginated list of reviews submitted by the specified reviewer.
+        /// </summary>
+        /// <param name="reviewerName">
+        /// The name of the reviewer whose reviews should be retrieved.
+        /// </param>
+        /// <param name="paginationRequestDto">
+        /// The pagination settings, including the page index and page size.
+        /// </param>
+        /// <returns>
+        /// A <see cref="PaginationResponseDto{ReviewDto}"/> containing the matching reviews and pagination metadata.
+        /// </returns>
+        /// <response code="200">The reviews were retrieved successfully.</response>
+        /// <response code="400">
+        /// The reviewer name is missing, the pagination request is null, or the pagination settings are invalid.
+        /// </response>
+        /// <response code="500">An unexpected error occurred while retrieving the reviews.</response>
         [HttpGet]
         [Route("ReadByReviewerNameAsync")]
         [ProducesResponseType(typeof(PaginationResponseDto<ReviewDto>), StatusCodes.Status200OK)]
@@ -227,6 +318,18 @@ namespace MovieApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Updates an existing review after validating the supplied review data.
+        /// </summary>
+        /// <param name="updateReviewDto">
+        /// The review data containing the identifier and updated values.
+        /// </param>
+        /// <returns>
+        /// A <see cref="StatusCodes.Status204NoContent"/> response when the review is updated successfully;
+        /// a <see cref="StatusCodes.Status400BadRequest"/> response when the request is null or invalid;
+        /// a <see cref="StatusCodes.Status404NotFound"/> response when the review does not exist;
+        /// or a <see cref="StatusCodes.Status500InternalServerError"/> response when an unexpected error occurs.
+        /// </returns>
         [HttpPut]
         [Route("UpdateAsync")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
