@@ -30,6 +30,8 @@ namespace Movie.Application.Services.Interfaces
 
         Task<PaginationResponseDto<MovieDetailDto>> ReadByReviewerNameDetailAsync(string reviewerName, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
+        Task<PaginationResponseDto<MovieDetailDto>> ReadByYearInclusiveBetweenAsync(int fromYear, int toYear, int pageIndex, int pageSize, CancellationToken cancellationToken);
+
         Task<MovieDto> UpdateAsync(UpdateMovieDto updateMovieDto, CancellationToken cancellationToken);
 
         Task<MovieDto> UpdateDurationAsync(UpdateMovieDurationDto updateMovieDurationDto, CancellationToken cancellationToken);
