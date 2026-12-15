@@ -39,7 +39,8 @@ namespace MovieApi.Controllers
         IValidator<CreateGenreDto> createGenreDtoValidator,
         IValidator<CreateGenreWithMovieDto> createGenreWithMovieDtoValidator,
         IValidator<UpdateGenreDto> updateGenreDtoValidator,
-        IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
+        IValidator<PaginationRequestDto> paginationRequestDtoValidator,
+        ILogger<GenresController> logger) : ControllerBase
     {
         /// <summary>
         /// Creates a new genre after validating the supplied genre data.
@@ -66,6 +67,8 @@ namespace MovieApi.Controllers
             {
                 if (createGenreDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(createGenreDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -73,6 +76,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -82,6 +87,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -110,6 +116,8 @@ namespace MovieApi.Controllers
             {
                 if (createGenreWithMovieDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(createGenreWithMovieDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -117,6 +125,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -124,6 +134,8 @@ namespace MovieApi.Controllers
 
                 if (!movieExists)
                 {
+                    var ex = new ArgumentException($"Movie with Id {createGenreWithMovieDto.MovieId} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {createGenreWithMovieDto.MovieId} not found.");
                 }
 
@@ -133,6 +145,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -164,6 +177,8 @@ namespace MovieApi.Controllers
             {
                 if (id <= 0)
                 {
+                    var ex = new ArgumentException("Id must be greater than 0.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
                 }
 
@@ -171,6 +186,8 @@ namespace MovieApi.Controllers
 
                 if (!exists)
                 {
+                    var ex = new ArgumentException($"Genre with Id {id} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Genre with Id {id} not found.");
                 }
 
@@ -180,6 +197,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -210,6 +228,8 @@ namespace MovieApi.Controllers
             {
                 if (paginationRequestDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(paginationRequestDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -217,6 +237,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -226,6 +248,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -258,6 +281,8 @@ namespace MovieApi.Controllers
             {
                 if (id <= 0)
                 {
+                    var ex = new ArgumentException("Id must be greater than 0.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
                 }
 
@@ -265,6 +290,8 @@ namespace MovieApi.Controllers
 
                 if (genreDto.IsNullObject)
                 {
+                    var ex = new ArgumentException($"Genre with Id {id} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Genre with Id {id} not found.");
                 }
 
@@ -272,6 +299,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -303,11 +331,15 @@ namespace MovieApi.Controllers
             {
                 if (movieId <= 0)
                 {
+                    var ex = new ArgumentException("MovieId must be greater than 0.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, "MovieId must be greater than 0.");
                 }
 
                 if (paginationRequestDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(paginationRequestDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -315,6 +347,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -322,6 +356,8 @@ namespace MovieApi.Controllers
 
                 if (!exists)
                 {
+                    var ex = new ArgumentException($"Movie with Id {movieId} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {movieId} not found.");
                 }
 
@@ -331,6 +367,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -361,6 +398,8 @@ namespace MovieApi.Controllers
             {
                 if (updateGenreDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(updateGenreDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -368,6 +407,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -375,6 +416,8 @@ namespace MovieApi.Controllers
 
                 if (!exists)
                 {
+                    var ex = new ArgumentException($"Genre with Id {updateGenreDto.Id} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Genre with Id {updateGenreDto.Id} not found.");
                 }
 
@@ -384,6 +427,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }

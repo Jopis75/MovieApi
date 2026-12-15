@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.MovieDetails;
 using Movie.Application.Services.Interfaces;
+using System.Runtime.InteropServices;
 
 /// <summary>
 /// Provides HTTP endpoints for retrieving and updating movie details.
@@ -35,7 +36,8 @@ public class MovieDetailsController(
     IValidator<UpdateMovieDetailsBudgetDto> updateMovieDetailsBudgetDtoValidator,
     IValidator<UpdateMovieDetailsDto> updateMovieDetailsDtoValidator,
     IValidator<UpdateMovieDetailsSynopsisDto> updateMovieDetailsSynopsisDtoValidator,
-    IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
+    IValidator<PaginationRequestDto> paginationRequestDtoValidator,
+    ILogger<MovieDetailsController> logger) : ControllerBase
 {
     /// <summary>
     /// Retrieves a paginated collection of movie details.
@@ -61,6 +63,8 @@ public class MovieDetailsController(
         {
             if (paginationRequestDto == null)
             {
+                var ex = new ArgumentNullException(nameof(paginationRequestDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -68,6 +72,8 @@ public class MovieDetailsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -77,6 +83,7 @@ public class MovieDetailsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -105,6 +112,8 @@ public class MovieDetailsController(
         {
             if (id <= 0)
             {
+                var ex = new ArgumentException("Id must be greater than 0.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
             }
 
@@ -112,6 +121,8 @@ public class MovieDetailsController(
 
             if (movieDetailsDto.IsNullObject)
             {
+                var ex = new ArgumentException($"MovieDetails with Id {id} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {id} not found.");
             }
 
@@ -119,6 +130,7 @@ public class MovieDetailsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -149,11 +161,15 @@ public class MovieDetailsController(
         {
             if (movieId <= 0)
             {
+                var ex = new ArgumentException("MovieId must be greater than 0.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, "MovieId must be greater than 0.");
             }
 
             if (paginationRequestDto == null)
             {
+                var ex = new ArgumentNullException(nameof(paginationRequestDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -161,6 +177,8 @@ public class MovieDetailsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -168,6 +186,8 @@ public class MovieDetailsController(
 
             if (!exists)
             {
+                var ex = new ArgumentException($"Movie with Id {movieId} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {movieId} not found.");
             }
 
@@ -177,6 +197,7 @@ public class MovieDetailsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -206,6 +227,8 @@ public class MovieDetailsController(
         {
             if (updateMovieDetailsDto == null)
             {
+                var ex = new ArgumentNullException(nameof(updateMovieDetailsDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -213,6 +236,8 @@ public class MovieDetailsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -220,6 +245,8 @@ public class MovieDetailsController(
 
             if (!exists)
             {
+                var ex = new ArgumentException($"MovieDetails with Id {updateMovieDetailsDto.Id} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {updateMovieDetailsDto.Id} not found.");
             }
 
@@ -229,6 +256,7 @@ public class MovieDetailsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -259,6 +287,8 @@ public class MovieDetailsController(
         {
             if (updateMovieDetailsBudgetDto == null)
             {
+                var ex = new ArgumentNullException(nameof(updateMovieDetailsBudgetDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -266,6 +296,8 @@ public class MovieDetailsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -273,6 +305,8 @@ public class MovieDetailsController(
 
             if (!exists)
             {
+                var ex = new ArgumentException($"MovieDetails with Id {updateMovieDetailsBudgetDto.Id} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {updateMovieDetailsBudgetDto.Id} not found.");
             }
 
@@ -282,6 +316,7 @@ public class MovieDetailsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -310,6 +345,8 @@ public class MovieDetailsController(
         {
             if (updateMovieDetailsSynopsisDto == null)
             {
+                var ex = new ArgumentNullException(nameof(updateMovieDetailsSynopsisDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -317,6 +354,8 @@ public class MovieDetailsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -324,6 +363,8 @@ public class MovieDetailsController(
 
             if (!exists)
             {
+                var ex = new ArgumentException($"MovieDetails with Id {updateMovieDetailsSynopsisDto.Id} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"MovieDetails with Id {updateMovieDetailsSynopsisDto.Id} not found.");
             }
 
@@ -333,6 +374,7 @@ public class MovieDetailsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }

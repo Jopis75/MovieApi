@@ -40,7 +40,8 @@ public class ActorsController(
     IValidator<CreateActorDto> createActorDtoValidator,
     IValidator<CreateActorWithMovieDto> createActorWithMovieDtoValidator,
     IValidator<UpdateActorDto> updateActorDtoValidator,
-    IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
+    IValidator<PaginationRequestDto> paginationRequestDtoValidator,
+    ILogger<ActorsController> logger) : ControllerBase
 {
     /// <summary>
     /// Creates a new actor after validating the supplied actor data.
@@ -67,6 +68,8 @@ public class ActorsController(
         {
             if (createActorDto == null)
             {
+                var ex = new ArgumentNullException(nameof(createActorDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -74,6 +77,8 @@ public class ActorsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -83,6 +88,7 @@ public class ActorsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -114,6 +120,8 @@ public class ActorsController(
         {
             if (createActorWithMovieDto == null)
             {
+                var ex = new ArgumentNullException(nameof(createActorWithMovieDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -121,6 +129,8 @@ public class ActorsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -128,6 +138,8 @@ public class ActorsController(
 
             if (!movieExists)
             {
+                var ex = new ArgumentException($"Movie with Id {createActorWithMovieDto.MovieId} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {createActorWithMovieDto.MovieId} not found.");
             }
 
@@ -137,6 +149,7 @@ public class ActorsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -165,6 +178,8 @@ public class ActorsController(
         {
             if (id <= 0)
             {
+                var ex = new ArgumentException("Id must be greater than 0.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
             }
 
@@ -172,6 +187,8 @@ public class ActorsController(
 
             if (!exists)
             {
+                var ex = new ArgumentException($"Actor with Id {id} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"Actor with Id {id} not found.");
             }
 
@@ -207,6 +224,8 @@ public class ActorsController(
         {
             if (paginationRequestDto == null)
             {
+                var ex = new ArgumentNullException(nameof(paginationRequestDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -214,6 +233,8 @@ public class ActorsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -223,6 +244,7 @@ public class ActorsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -251,6 +273,8 @@ public class ActorsController(
         {
             if (id <= 0)
             {
+                var ex = new ArgumentException("Id must be greater than 0.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
             }
 
@@ -258,6 +282,8 @@ public class ActorsController(
 
             if (actorDto.IsNullObject)
             {
+                var ex = new ArgumentException($"Actor with Id {id} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"Actor with Id {id} not found.");
             }
 
@@ -265,6 +291,7 @@ public class ActorsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -296,11 +323,15 @@ public class ActorsController(
         {
             if (movieId <= 0)
             {
+                var ex = new ArgumentException("MovieId must be greater than 0.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, "MovieId must be greater than 0.");
             }
 
             if (paginationRequestDto == null)
             {
+                var ex = new ArgumentNullException(nameof(paginationRequestDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -308,6 +339,8 @@ public class ActorsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -315,6 +348,8 @@ public class ActorsController(
 
             if (!exists)
             {
+                var ex = new ArgumentException($"Movie with Id {movieId} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {movieId} not found.");
             }
 
@@ -324,6 +359,7 @@ public class ActorsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }
@@ -354,6 +390,8 @@ public class ActorsController(
         {
             if (updateActorDto == null)
             {
+                var ex = new ArgumentNullException(nameof(updateActorDto));
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest);
             }
 
@@ -361,6 +399,8 @@ public class ActorsController(
 
             if (!validationResult.IsValid)
             {
+                var ex = new ValidationException(validationResult.Errors);
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
             }
 
@@ -368,6 +408,8 @@ public class ActorsController(
 
             if (!exists)
             {
+                var ex = new ArgumentException($"Actor with Id {updateActorDto.Id} not found.");
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status404NotFound, $"Actor with Id {updateActorDto.Id} not found.");
             }
 
@@ -377,6 +419,7 @@ public class ActorsController(
         }
         catch (Exception ex)
         {
+            logger.LogError(ex, ex.Message);
             return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
         }
     }

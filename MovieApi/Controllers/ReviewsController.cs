@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Reviews;
 using Movie.Application.Services.Interfaces;
+using System.Runtime.InteropServices;
 
 namespace MovieApi.Controllers
 {
@@ -34,7 +35,8 @@ namespace MovieApi.Controllers
         IMovieService movieService,
         IValidator<CreateReviewDto> createReviewDtoValidator,
         IValidator<UpdateReviewDto> updateReviewDtoValidator,
-        IValidator<PaginationRequestDto> paginationRequestDtoValidator) : ControllerBase
+        IValidator<PaginationRequestDto> paginationRequestDtoValidator,
+        ILogger<ReviewsController> logger) : ControllerBase
     {
         /// <summary>
         /// Creates a new review for an existing movie.
@@ -63,6 +65,8 @@ namespace MovieApi.Controllers
             {
                 if (createReviewDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(createReviewDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -70,6 +74,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -77,6 +83,8 @@ namespace MovieApi.Controllers
 
                 if (!movieExists)
                 {
+                    var ex = new ArgumentException($"Movie with Id {createReviewDto.MovieId} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {createReviewDto.MovieId} not found.");
                 }
 
@@ -86,6 +94,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -117,6 +126,8 @@ namespace MovieApi.Controllers
             {
                 if (id <= 0)
                 {
+                    var ex = new ArgumentException("Id must be greater than 0.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
                 }
 
@@ -124,6 +135,8 @@ namespace MovieApi.Controllers
 
                 if (!exists)
                 {
+                    var ex = new ArgumentException($"Review with Id {id} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Review with Id {id} not found.");
                 }
 
@@ -133,6 +146,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -161,6 +175,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -189,6 +204,8 @@ namespace MovieApi.Controllers
             {
                 if (id <= 0)
                 {
+                    var ex = new ArgumentException("Id must be greater than 0.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, "Id must be greater than 0.");
                 }
 
@@ -196,6 +213,8 @@ namespace MovieApi.Controllers
 
                 if (reviewDto.IsNullObject)
                 {
+                    var ex = new ArgumentException($"Review with Id {id} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Review with Id {id} not found.");
                 }
 
@@ -203,6 +222,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -231,11 +251,15 @@ namespace MovieApi.Controllers
             {
                 if (movieId <= 0)
                 {
+                    var ex = new ArgumentException("MovieId must be greater than 0.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, "MovieId must be greater than 0.");
                 }
 
                 if (paginationRequestDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(paginationRequestDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -243,6 +267,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -250,6 +276,8 @@ namespace MovieApi.Controllers
 
                 if (!exists)
                 {
+                    var ex = new ArgumentException($"Movie with Id {movieId} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Movie with Id {movieId} not found.");
                 }
 
@@ -259,6 +287,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -293,11 +322,15 @@ namespace MovieApi.Controllers
             {
                 if (string.IsNullOrEmpty(reviewerName))
                 {
+                    var ex = new ArgumentException("ReviewerName is required.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, "ReviewerName is required.");
                 }
 
                 if (paginationRequestDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(paginationRequestDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -305,6 +338,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -314,6 +349,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }
@@ -344,6 +380,8 @@ namespace MovieApi.Controllers
             {
                 if (updateReviewDto == null)
                 {
+                    var ex = new ArgumentNullException(nameof(updateReviewDto));
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest);
                 }
 
@@ -351,6 +389,8 @@ namespace MovieApi.Controllers
 
                 if (!validationResult.IsValid)
                 {
+                    var ex = new ValidationException(validationResult.Errors);
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status400BadRequest, validationResult.Errors);
                 }
 
@@ -358,6 +398,8 @@ namespace MovieApi.Controllers
 
                 if (!exists)
                 {
+                    var ex = new ArgumentException($"Review with Id {updateReviewDto.Id} not found.");
+                    logger.LogError(ex, ex.Message);
                     return StatusCode(StatusCodes.Status404NotFound, $"Review with Id {updateReviewDto.Id} not found.");
                 }
 
@@ -367,6 +409,7 @@ namespace MovieApi.Controllers
             }
             catch (Exception ex)
             {
+                logger.LogError(ex, ex.Message);
                 return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
             }
         }

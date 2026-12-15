@@ -2,6 +2,8 @@ using Asp.Versioning;
 using Microsoft.OpenApi;
 using Movie.Application.Extensions;
 using Movie.Infrastructure.Extensions;
+using Serilog;
+using Serilog.Events;
 using System.Reflection;
 
 namespace MovieApi
@@ -10,6 +12,15 @@ namespace MovieApi
     {
         public static void Main(string[] args)
         {
+            Log.Logger = new LoggerConfiguration()
+                .MinimumLevel.Information()
+                .WriteTo.Console()
+                .WriteTo.File("Logs/log-.txt", rollingInterval: RollingInterval.Day)
+                .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+                .MinimumLevel.Override("Microsoft.Extensions.Hosting", LogEventLevel.Information)
+                .MinimumLevel.Override("Microsoft.Hosting", LogEventLevel.Information)
+                .CreateLogger();
+
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
@@ -51,6 +62,8 @@ namespace MovieApi
                 options.IncludeXmlComments(xmlPath);
             });
 
+            builder.Services.AddSerilog();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -66,6 +79,8 @@ namespace MovieApi
 
             app.UseHttpsRedirection();
             app.UseAuthorization();
+
+            app.UseSerilogRequestLogging();
 
             app.MapControllers();
 
