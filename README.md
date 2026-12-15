@@ -13,5 +13,6 @@
 - Null Object Pattern.
 - AutoMapper.
 - FluentValidation.
+- Serilog.
 - xUnit.
 - Moq.
