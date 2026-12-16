@@ -1,12 +1,15 @@
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Movie.Application.Extensions;
 using Movie.Infrastructure.Extensions;
 using Serilog;
 using Serilog.Events;
 using System.Reflection;
+using System.Text;
 
-namespace MovieApi
+namespace Movie.Api
 {
     public class Program
     {
@@ -44,6 +47,23 @@ namespace MovieApi
 
             builder.Services.AddSwaggerGen(options =>
             {
+                // 1. Detta är oförändrat och definierar Bearer-knappen
+                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "Bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "JWT-1234567890abcdefghijklmnopqrstuvxz"
+                });
+
+                // 2. DETTA ÄR NYTT FÖR .NET 10: Vi använder en lambda-funktion med det nya schemareferensobjektet
+                options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+                });
+
                 options.SwaggerDoc("v1", new OpenApiInfo
                 {
                     Title = "MovieApi",
@@ -61,6 +81,26 @@ namespace MovieApi
 
                 options.IncludeXmlComments(xmlPath);
             });
+
+            var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+            var key = Encoding.UTF8.GetBytes(jwtSettings["Secret"]!);
+
+            builder.Services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ValidIssuer = jwtSettings["Issuer"],
+                        ValidAudience = jwtSettings["Audience"],
+                        IssuerSigningKey = new SymmetricSecurityKey(key)
+                    };
+                }
+            );
 
             builder.Services.AddSerilog();
 

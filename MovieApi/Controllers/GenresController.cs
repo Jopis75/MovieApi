@@ -4,7 +4,7 @@ using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Genres;
 using Movie.Application.Services.Interfaces;
 
-namespace MovieApi.Controllers
+namespace Movie.Api.Controllers
 {
     /// <summary>
     /// Provides HTTP endpoints for creating, retrieving, updating, and deleting genres.

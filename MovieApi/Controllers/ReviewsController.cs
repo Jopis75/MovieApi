@@ -3,9 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Reviews;
 using Movie.Application.Services.Interfaces;
-using System.Runtime.InteropServices;
 
-namespace MovieApi.Controllers
+namespace Movie.Api.Controllers
 {
     /// <summary>
     /// Provides HTTP endpoints for creating, retrieving, updating, and deleting movie reviews.
