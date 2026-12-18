@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Movie.Application.Dtos.Actors;
 using Movie.Application.Dtos.Common;
 using Movie.Application.Dtos.Genres;
+using Movie.Application.Dtos.Identity;
 using Movie.Application.Dtos.MovieDetails;
 using Movie.Application.Dtos.Movies;
 using Movie.Application.Dtos.Reviews;
@@ -10,6 +11,7 @@ using Movie.Application.Profiles;
 using Movie.Application.Services;
 using Movie.Application.Services.Interfaces;
 using Movie.Application.Validators.Actors;
+using Movie.Application.Validators.Authentication;
 using Movie.Application.Validators.Common;
 using Movie.Application.Validators.Genres;
 using Movie.Application.Validators.MovieDetails;
@@ -54,6 +56,10 @@ namespace Movie.Application.Extensions
             serviceCollection.AddScoped<IValidator<CreateActorWithMovieDto>, CreateActorWithMovieDtoValidator>();
             serviceCollection.AddScoped<IValidator<ActorDto>, ActorDtoValidator>();
             serviceCollection.AddScoped<IValidator<UpdateActorDto>, UpdateActorDtoValidator>();
+
+            // Authentication.
+            serviceCollection.AddScoped<IValidator<LoginRequestDto>, LoginRequestDtoValidator>();
+            serviceCollection.AddScoped<IValidator<RegistrationRequestDto>, RegistrationRequestDtoValidator>();
 
             // Common.
             serviceCollection.AddScoped<IValidator<PaginationRequestDto>, PaginationRequestDtoValidator>();

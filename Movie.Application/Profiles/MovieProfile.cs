@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Movie.Application.Dtos.Actors;
 using Movie.Application.Dtos.Genres;
+using Movie.Application.Dtos.Identity;
 using Movie.Application.Dtos.MovieActors;
 using Movie.Application.Dtos.MovieDetails;
 using Movie.Application.Dtos.MovieGenres;
@@ -23,6 +24,9 @@ namespace Movie.Application.Profiles
                 .ForMember(actorWithMoviesDto => actorWithMoviesDto.Movies,
                     cfg => cfg.MapFrom(actor => actor.MovieActors.Select(movieActor => movieActor.Movie).ToList()));
             CreateMap<Actor, UpdateActorDto>().ReverseMap();
+
+            // ApplicationUser.
+            CreateMap<ApplicationUser, ApplicationUserDto>().ReverseMap();
 
             // Genre.
             CreateMap<Genre, CreateGenreDto>().ReverseMap();

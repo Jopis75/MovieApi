@@ -1,10 +1,11 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Movie.Domain.Entities;
 using Movie.Infrastructure.Persistence.Configurations;
 
 namespace Movie.Infrastructure.Persistence.DbContexts
 {
-    public class MovieDbContext(DbContextOptions<MovieDbContext> options) : DbContext(options)
+    public class MovieDbContext(DbContextOptions<MovieDbContext> options) : IdentityDbContext<ApplicationUser, ApplicationRole, string>(options)
     {
         public DbSet<Actor> Actors { get; set; }
 
@@ -163,6 +164,9 @@ namespace Movie.Infrastructure.Persistence.DbContexts
             modelBuilder.ApplyConfiguration(new MovieDetailsConfiguration());
             modelBuilder.ApplyConfiguration(new MovieGenreConfiguration());
             modelBuilder.ApplyConfiguration(new ReviewConfiguration());
+            modelBuilder.ApplyConfiguration(new ApplicationUserConfiguration());
+            modelBuilder.ApplyConfiguration(new ApplicationRoleConfiguration());
+            modelBuilder.ApplyConfiguration(new UserRoleConfiguration());
         }
     }
 }

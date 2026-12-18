@@ -1,9 +1,12 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Movie.Application.Extensions;
+using Movie.Domain.Entities;
 using Movie.Infrastructure.Extensions;
+using Movie.Infrastructure.Persistence.DbContexts;
 using Serilog;
 using Serilog.Events;
 using System.Reflection;
@@ -33,21 +36,21 @@ namespace Movie.Api
 
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
-            builder.Services.AddApiVersioning(options =>
-            {
-                options.DefaultApiVersion = new ApiVersion(1, 0);
-                options.AssumeDefaultVersionWhenUnspecified = true;
-                options.ReportApiVersions = true;
-            })
-            .AddApiExplorer(options =>
-            {
-                options.GroupNameFormat = "'v'VVV";
-                options.SubstituteApiVersionInUrl = true;
-            });
+            builder.Services
+                .AddApiVersioning(options =>
+                {
+                    options.DefaultApiVersion = new ApiVersion(1, 0);
+                    options.AssumeDefaultVersionWhenUnspecified = true;
+                    options.ReportApiVersions = true;
+                })
+                .AddApiExplorer(options =>
+                {
+                    options.GroupNameFormat = "'v'VVV";
+                    options.SubstituteApiVersionInUrl = true;
+                });
 
             builder.Services.AddSwaggerGen(options =>
             {
-                // 1. Detta är oförändrat och definierar Bearer-knappen
                 options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
                     Name = "Authorization",
@@ -58,10 +61,9 @@ namespace Movie.Api
                     Description = "JWT-1234567890abcdefghijklmnopqrstuvxz"
                 });
 
-                // 2. DETTA ÄR NYTT FÖR .NET 10: Vi använder en lambda-funktion med det nya schemareferensobjektet
                 options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                 {
-                    [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
+                    [new OpenApiSecuritySchemeReference("Bearer", document)] = []
                 });
 
                 options.SwaggerDoc("v1", new OpenApiInfo
@@ -81,6 +83,19 @@ namespace Movie.Api
 
                 options.IncludeXmlComments(xmlPath);
             });
+
+            builder.Services
+                .AddIdentityCore<ApplicationUser>(options =>
+                {
+                    options.Password.RequireDigit = true;
+                    options.Password.RequireLowercase = true;
+                    options.Password.RequireNonAlphanumeric = true;
+                    options.Password.RequireUppercase = true;
+                    options.Password.RequiredLength = 8;
+                })
+                .AddRoles<ApplicationRole>()
+                .AddEntityFrameworkStores<MovieDbContext>()
+                .AddDefaultTokenProviders();
 
             var jwtSettings = builder.Configuration.GetSection("JwtSettings");
             var key = Encoding.UTF8.GetBytes(jwtSettings["Secret"]!);
