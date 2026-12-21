@@ -5,6 +5,7 @@
 - EF Core.
 - ASP.NET Core.
 - Web API Core.
+- Thin Controllers.
 - Clean Architecture.
 - Service Layer Pattern.
 - Repository Pattern.
