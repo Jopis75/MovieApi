@@ -6,6 +6,8 @@ using Movie.Application.Interfaces.Identity;
 namespace Movie.Api.Controllers
 {
     [Route("api/[controller]")]
+    [Asp.Versioning.ApiVersion("1.0")]
+    [Asp.Versioning.ApiVersion("2.0")]
     [ApiController]
     public class AuthenticationController(IAuthenticationService authenticationService) : ControllerBase
     {

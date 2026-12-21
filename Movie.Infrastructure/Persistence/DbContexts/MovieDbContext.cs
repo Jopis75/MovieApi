@@ -27,6 +27,8 @@ namespace Movie.Infrastructure.Persistence.DbContexts
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
+
             // Actor.
             modelBuilder
                 .Entity<Actor>()

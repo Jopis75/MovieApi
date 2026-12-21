@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 using Movie.Application.Dtos.Actors;
 using Movie.Application.Dtos.Common;
@@ -7,6 +8,7 @@ using Movie.Application.Dtos.Identity;
 using Movie.Application.Dtos.MovieDetails;
 using Movie.Application.Dtos.Movies;
 using Movie.Application.Dtos.Reviews;
+using Movie.Application.Interfaces.Identity;
 using Movie.Application.Profiles;
 using Movie.Application.Services;
 using Movie.Application.Services.Interfaces;

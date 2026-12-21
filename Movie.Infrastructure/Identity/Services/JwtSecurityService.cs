@@ -23,25 +23,22 @@ namespace Movie.Infrastructure.Identity.Services
                     .Select(role => new Claim(ClaimTypes.Role, role))
                     .ToList();
 
-                var claims = new[]
+                var claims = new List<Claim>
                 {
-                    new Claim(JwtRegisteredClaimNames.Sub, applicationUser.UserName ?? String.Empty),
-                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                    new Claim(JwtRegisteredClaimNames.Email, applicationUser.Email ?? String.Empty),
-                    new Claim("uid", applicationUser.Id)
-                }
-                .Union(userClaims)
-                .Union(roleClaims);
+                    new Claim(ClaimTypes.Name, applicationUser.UserName)
+                };
+                claims.AddRange(userClaims);
+                claims.AddRange(roleClaims);
 
-                var symmetricSecuritykey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Value.Key!));
-                var signingCredentials = new SigningCredentials(symmetricSecuritykey, SecurityAlgorithms.HmacSha256);
+                var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Value.Key!));
+                var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
                 return new JwtSecurityToken(
                     issuer: jwtSettings.Value.Issuer,
                     audience: jwtSettings.Value.Audience,
                     claims: claims,
-                    expires: DateTime.Now.AddMinutes(jwtSettings.Value.DurationInMinutes),
-                    signingCredentials: signingCredentials
+                    expires: DateTime.UtcNow.AddMinutes(jwtSettings.Value.DurationInMinutes),
+                    signingCredentials: creds
                 );
             }
             catch (Exception)
